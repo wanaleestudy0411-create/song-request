@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบขอเพลง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c14;--card:#131522;--side:#0e0f1a;--line:#23263d;--text:#eceefb;--muted:#8b90b3;--purple:#8b5cf6;--btn:#7c3aed;--pink:#ec4899;--red:#ff2e4c;--green:#34d399}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:400 16px/1.55 Sarabun,sans-serif;min-height:100vh}
+h1,h2,h3,.ui{font-family:Prompt,Sarabun,sans-serif}
+h2{font-size:1.1rem;font-weight:600;margin-bottom:12px}
+.hidden{display:none!important}
+button{font:600 .95rem Prompt,Sarabun,sans-serif;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--btn);color:#fff;transition:filter .15s}
+button:hover{filter:brightness(1.15)}
+button:disabled{background:#1b1e33;color:var(--muted);cursor:default;filter:none}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.ok{background:#0f8f62}
+button.bad{background:transparent;border:1px solid var(--red);color:var(--red)}
+button.link{background:none;color:var(--muted);text-decoration:underline;padding:6px 0;font-weight:500}
+:is(button,input,textarea,select):focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input,textarea,select{width:100%;background:#0e1020;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:.88rem;color:var(--muted);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+/* nav */
+.side{position:fixed;inset:0 auto 0 0;width:220px;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:none;flex-direction:column;gap:6px;z-index:5}
+.logo{padding:4px 10px 22px}
+.logo small{color:var(--purple);font:600 .72rem Prompt;letter-spacing:.12em}
+.logo h1{font-size:1.25rem;line-height:1.25;margin-top:2px;word-break:break-word}
+.bottom{position:fixed;inset:auto 0 0 0;display:flex;background:var(--side);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nb{background:none;color:var(--muted);display:flex;align-items:center;gap:12px;border-radius:12px;padding:11px 12px;width:100%;justify-content:flex-start}
+.nb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nb.on{color:#fff;background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(236,72,153,.12));box-shadow:inset 3px 0 0 var(--pink)}
+.bottom .nb{flex-direction:column;gap:2px;font-size:.72rem;padding:9px 4px;border-radius:0;justify-content:center;box-shadow:none}
+.bottom .nb.on{background:none;color:var(--pink)}
+main{padding:20px 16px 110px;max-width:1100px;margin:0 auto}
+.top{margin-bottom:18px}
+.top h1{font-size:1.5rem}
+.top p{color:var(--muted)}
+.grid2{display:grid;gap:16px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+@media(min-width:768px){.side{display:flex}.bottom{display:none}main{margin-left:220px;max-width:none;padding:28px 32px 48px}.grid2{grid-template-columns:1fr 1fr;align-items:start}}
+@media(min-width:1180px){main{margin:0 auto;padding-left:252px;max-width:1380px}}
+/* now playing */
+.now{position:relative;overflow:hidden}
+.now.live{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 28px rgba(255,46,76,.35)}
+.badge{display:inline-block;font:600 .72rem Prompt;letter-spacing:.08em;padding:2px 10px;border-radius:99px;background:#1b1e33;color:var(--muted)}
+.live .badge{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(255,46,76,.7)}
+.np{display:flex;gap:16px;align-items:center;margin-top:14px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:44px;flex:none}
+.eq i{width:6px;height:10px;border-radius:3px;background:linear-gradient(var(--pink),var(--purple))}
+.live .eq i{animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.7s!important}.eq i:nth-child(3){animation-delay:-.3s!important}.eq i:nth-child(4){animation-delay:-.5s!important}
+@keyframes eq{0%,100%{height:8px}50%{height:42px}}
+.np-t{font:600 1.35rem/1.3 Prompt;word-break:break-word}
+.np-s{color:var(--muted);margin-top:4px;word-break:break-word}
+.react{display:flex;gap:8px;margin-top:16px}
+.react button{flex:1;background:#0e1020;border:1px solid var(--line);font-size:1.3rem;padding:8px 0}
+.react button:active{transform:scale(.92)}
+#floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.fl{position:absolute;bottom:90px;font-size:2rem;animation:fl 2.2s ease-out forwards}
+@keyframes fl{to{transform:translateY(-55vh) scale(1.5);opacity:0}}
+/* lists */
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.info{min-width:0;flex:1}
+.name{font-weight:600;word-break:break-word}
+.meta{color:var(--muted);font-size:.88rem;word-break:break-word}
+.rank{font:700 1.2rem Prompt;color:var(--purple);min-width:40px}
+.tag{font:600 .72rem Prompt;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.t-ok{background:rgba(52,211,153,.15);color:var(--green)}
+.t-done{background:rgba(139,92,246,.2);color:#c4b5fd}
+.t-live{background:var(--red);color:#fff}
+.empty{color:var(--muted);padding:6px 0}
+.stats{display:flex;gap:12px;margin-bottom:16px}
+.stats>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--muted)}
+.stats b{display:block;font:700 1.9rem Prompt;color:var(--text)}
+.acts{display:flex;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:rgba(236,72,153,.12);color:#f9a8d4;border:1px solid rgba(236,72,153,.35);border-radius:99px;padding:4px 12px;font-weight:500;font-size:.85rem}
+.sw{position:relative}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#171a2d;border:1px solid var(--line);border-radius:12px;z-index:6;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;font-weight:400;padding:8px 10px;color:var(--text)}
+.sugg button:hover{background:#20243d;filter:none}
+.sugg img{width:40px;height:40px;border-radius:6px;background:#0e1020;flex:none}
+.sugg b{display:block;font-weight:600;font-size:.92rem}.sugg span{color:var(--muted);font-size:.8rem}
+.full{width:100%;margin-top:16px;padding:12px}
+.bar{height:6px;border-radius:99px;background:#1b1e33;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink))}
+.votebox{display:flex;gap:6px}
+.votebox select{width:auto;padding:9px 6px}
+.narrow{max-width:420px;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 6px;text-align:left;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;border-top:0}
+.n{text-align:right}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grow{flex:1;min-width:130px}
+#err{margin:0 0 16px;background:#2a0f18;border:1px solid var(--red);border-radius:12px;padding:14px 16px;font-size:.92rem}
+#err b{display:block;margin-bottom:4px}
+code{background:#0e1020;padding:1px 6px;border-radius:6px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(10px);background:#fff;color:#0b0c14;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:768px){#toast{bottom:28px}}
+@media(max-width:520px){.item.wrapm{flex-wrap:wrap}.item.wrapm .acts,.item.wrapm .votebox{width:100%}.acts button,.votebox button{flex:1}}
+@media(prefers-reduced-motion:reduce){.live .eq i{animation:none;height:24px}.fl{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<aside class="side" id="side"><div class="logo"><small>MUSIQ</small><h1 id="logoName">เริ่มขอเพลง</h1></div><nav id="sideNav" style="display:flex;flex-direction:column;gap:6px"></nav></aside>
+<nav class="bottom" id="bottomNav" aria-label="เมนูหลัก"></nav>
+
+<main>
+<div id="err" class="hidden" role="alert"></div>
+
+<!-- หน้าหลัก -->
+<section id="homeView" class="view">
+  <div class="top"><h1 id="eventTitle">เริ่มขอเพลง</h1><p>ขอเพลงที่อยากฟัง แล้วโหวตนักดนตรีที่ใช่</p></div>
+  <div class="grid2">
+    <div class="stack">
+      <div id="nowCard" class="card now">
+        <span class="badge" id="nowBadge">ON AIR</span>
+        <div class="np"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="nowBody" style="min-width:0"></div></div>
+        <div class="react" aria-label="ส่งรีแอคชัน">
+          <button data-react="🔥" aria-label="ไฟ">🔥</button><button data-react="👏" aria-label="ปรบมือ">👏</button><button data-react="❤️" aria-label="หัวใจ">❤️</button><button data-react="🎸" aria-label="กีตาร์">🎸</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>ขอเพลง</h2>
+        <div id="recoWrap" class="hidden"><label style="margin-top:0">เพลงแนะนำที่วงเล่นได้</label><div class="chips" id="recoChips"></div></div>
+        <label for="songName">ชื่อเพลง / ศิลปิน *</label>
+        <div class="sw"><input id="songName" maxlength="120" autocomplete="off" placeholder="พิมพ์เพื่อค้นหาเพลง"><div id="sugg" class="sugg hidden"></div></div>
+        <label for="reqName">ชื่อผู้ขอ / ห้อง *</label>
+        <input id="reqName" maxlength="60">
+        <label for="reqMsg">ข้อความฝากถึงดีเจ / ในงาน (ไม่บังคับ)</label>
+        <textarea id="reqMsg" maxlength="200"></textarea>
+        <button id="sendSong" class="full">ส่งคำขอเพลง</button>
+      </div>
+    </div>
+    <div class="card"><h2>คิวถัดไป</h2><div id="homeQueue"></div></div>
+  </div>
+</section>
+
+<!-- คิวเพลง -->
+<section id="queueView" class="view hidden">
+  <div class="top"><h1>คิวเพลง</h1></div>
+  <div class="stats"><div><b id="cntWait">0</b>รอเล่น</div><div><b id="cntDone">0</b>เล่นไปแล้ว</div></div>
+  <div class="grid2">
+    <div class="card"><h2>พร้อมเล่น</h2><div id="queueList"></div></div>
+    <div class="card"><h2>เล่นจบแล้ว</h2><div id="doneList"></div></div>
+  </div>
+</section>
+
+<!-- โหวต -->
+<section id="voteView" class="view hidden">
+  <div class="top"><h1>โหวตนักดนตรีในดวงใจ</h1><p>เลือก 1–5 โน้ต โหวตได้ครั้งเดียวต่อนักดนตรีหนึ่งคน</p></div>
+  <div class="card"><div id="artistList"></div></div>
+  <button class="link" id="resetVotes" style="margin-top:12px">ล้างสิทธิ์โหวตในเครื่องนี้ (ทดสอบ)</button>
+</section>
+
+<!-- ทีมงาน -->
+<section id="adminView" class="view hidden">
+  <div id="adminSetup" class="card narrow hidden">
+    <h2>ตั้งค่างาน</h2>
+    <label for="setEvent">ชื่องาน</label><input id="setEvent" maxlength="60">
+    <label for="setPin">รหัสผ่านแอดมิน</label><input id="setPin" maxlength="20">
+    <button id="saveSetup" class="full">บันทึกและเข้าแผงควบคุม</button>
+    <button id="setupBack" class="ghost full">กลับ</button>
+  </div>
+  <div id="adminLogin" class="card narrow hidden">
+    <h2>เข้าสู่ระบบทีมงาน</h2>
+    <label for="loginPin">รหัสผ่านแอดมิน</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="off">
+    <button id="doLogin" class="full">เข้าสู่ระบบ</button>
+    <button id="goSetup" class="ghost full">ตั้งชื่องานและรหัสใหม่</button>
+  </div>
+  <div id="adminDash" class="hidden">
+    <div class="top row" style="justify-content:space-between;align-items:center"><h1>แผงควบคุม</h1><button id="logout" class="ghost">ออกจากระบบ</button></div>
+    <div class="stats"><div><b id="stTotal">0</b>คำขอทั้งหมด</div><div><b id="stPending">0</b>รอตรวจสอบ</div><div><b id="stApproved">0</b>ในคิว</div></div>
+    <div class="grid2">
+      <div class="stack">
+        <div class="card"><h2>คำขอใหม่ที่รอตรวจสอบ</h2><div id="pendingList"></div></div>
+        <div class="card"><h2>คิวที่อนุมัติแล้ว</h2><div id="approvedList"></div></div>
+      </div>
+      <div class="stack">
+        <div class="card"><h2>เพลงแนะนำที่วงเล่นได้</h2>
+          <div class="row"><input class="grow" id="newReco" maxlength="100" placeholder="ชื่อเพลง - ศิลปิน" aria-label="เพลงแนะนำ"><button id="addReco">เพิ่ม</button></div>
+          <div id="adminReco" style="margin-top:10px"></div></div>
+        <div class="card"><h2>นักดนตรี</h2>
+          <div class="row"><input class="grow" id="newArtist" maxlength="60" placeholder="ชื่อนักดนตรี" aria-label="ชื่อนักดนตรี"><input class="grow" id="newRole" maxlength="60" placeholder="ตำแหน่งในวง" aria-label="ตำแหน่งในวง"><button id="addArtist">เพิ่ม</button></div>
+          <div id="adminArtists" style="margin-top:12px;overflow-x:auto"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="floaters"></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const showErr = (title, detail) => { const e = $("err"); e.innerHTML = `<b>${title}</b>${detail || ""}`; e.classList.remove("hidden"); };
+const dbErr = err => {
+  console.error(err);
+  const perm = /permission/i.test(err?.code + " " + err?.message);
+  showErr(perm ? "Firebase ไม่อนุญาตให้อ่าน/เขียนข้อมูล" : "เชื่อมต่อ Firebase ไม่สำเร็จ",
+    perm ? 'ไปที่ Firebase Console > Realtime Database > Rules แล้วตั้ง <code>".read": true, ".write": true</code> (เฉพาะช่วงทดสอบ) จากนั้นกด Publish'
+         : "ตรวจสอบ Database URL และอินเทอร์เน็ต รายละเอียด: " + esc(err?.message || err));
+};
+let initializeApp, getDatabase, ref, onValue, set, push, update, remove, runTransaction, query, limitToLast, onChildAdded;
+try {
+  ({ initializeApp } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"));
+  ({ getDatabase, ref, onValue, set, push, update, remove, runTransaction, query, limitToLast, onChildAdded } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js"));
+} catch (e) {
+  showErr("โหลด Firebase ไม่ได้", "ไฟล์นี้ต้องเปิดผ่านเว็บเซิร์ฟเวอร์จริง (เช่น Firebase Hosting, GitHub Pages, <code>npx serve</code>) และต้องต่อเน็ตได้ ถ้าเปิดในหน้าพรีวิวของแอปหรือดับเบิลคลิกไฟล์ จะใช้ไม่ได้");
+  throw e;
+}
+
+const db = getDatabase(initializeApp({ databaseURL: "https://musiq-app-31-default-rtdb.firebaseio.com" }));
+const DEFAULT_CONFIG = { eventName: "เริ่มขอเพลง", adminPin: "1414" };
+const WAITING = { status: "waiting" };
+let config = { ...DEFAULT_CONFIG }, songs = {}, artists = {}, recos = {}, current = WAITING;
+let isAdmin = sessionStorage.getItem("isAdmin") === "1";
+let curView = "homeView";
+const sel = {};
+const getVoted = () => { try { return JSON.parse(localStorage.getItem("myVotedArtists")) || []; } catch { return []; } };
+
+let toastTimer;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400); }
+
+/* ---------- Navigation ---------- */
+const ico = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const NAV = [
+  { id: "homeView", label: "หน้าหลัก", icon: ico('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>') },
+  { id: "queueView", label: "คิวเพลง", icon: ico('<path d="M4 6h11M4 12h11M4 18h7"/><circle cx="18" cy="17" r="2.5"/><path d="M20.5 17V6"/>') },
+  { id: "voteView", label: "โหวต", icon: ico('<path d="M12 2.5l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.8l7-.8z"/>') },
+  { id: "adminView", label: "ทีมงาน", icon: ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') },
+];
+function renderNav() {
+  const h = NAV.map(n => `<button class="nb${n.id === curView ? " on" : ""}" data-nav="${n.id}" ${n.id === curView ? 'aria-current="page"' : ""}>${n.icon}<span>${n.label}</span></button>`).join("");
+  $("sideNav").innerHTML = h; $("bottomNav").innerHTML = h;
+}
+function nav(id) {
+  curView = id;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== id));
+  if (id === "adminView") adminSub(isAdmin ? "adminDash" : "adminLogin");
+  renderNav(); window.scrollTo(0, 0);
+}
+function adminSub(id) { ["adminSetup", "adminLogin", "adminDash"].forEach(x => $(x).classList.toggle("hidden", x !== id)); }
+
+/* ---------- Firebase listeners ---------- */
+onValue(ref(db, "config"), s => {
+  if (!s.exists()) { set(ref(db, "config"), DEFAULT_CONFIG); return; }
+  config = s.val();
+  const n = config.eventName || DEFAULT_CONFIG.eventName;
+  $("eventTitle").textContent = n; $("logoName").textContent = n; document.title = n;
+}, dbErr);
+onValue(ref(db, "songs"), s => { songs = s.val() || {}; renderQueues(); renderAdmin(); }, dbErr);
+onValue(ref(db, "artists"), s => { artists = s.val() || {}; renderArtists(); renderAdmin(); }, dbErr);
+onValue(ref(db, "recommendedSongs"), s => { recos = s.val() || {}; renderReco(); renderAdmin(); }, dbErr);
+onValue(ref(db, "currentPlaying"), s => {
+  if (!s.exists()) set(ref(db, "currentPlaying"), WAITING);
+  current = s.val() || WAITING; renderNow();
+}, dbErr);
+
+const songList = st => Object.entries(songs).filter(([, v]) => [].concat(st).includes(v.status)).sort((a, b) => (a[1].timestamp || 0) - (b[1].timestamp || 0));
+const artistList = () => Object.entries(artists).sort((a, b) => (b[1].votes || 0) - (a[1].votes || 0));
+
+/* ---------- Render ---------- */
+function renderNow() {
+  const on = current.status === "playing";
+  $("nowCard").classList.toggle("live", on);
+  $("nowBadge").textContent = on ? "LIVE" : "ON AIR";
+  $("nowBody").innerHTML = on
+    ? `<div class="np-t">▶ กำลังเล่น: ${esc(current.title)}</div><div class="np-s">ผู้ขอ: ${esc(current.requester)} | ข้อความ: "${esc(current.note || "-")}"</div>`
+    : `<div class="np-t" style="color:var(--muted)">⏳ รอคิวเพลง...</div>`;
+}
+const qRow = (s, i) => `<div class="item"><span class="rank">${i + 1}</span><div class="info"><div class="name">${esc(s.title)}</div><div class="meta">ผู้ขอ: ${esc(s.requester)}</div></div>${s.status === "playing" ? '<span class="tag t-live">LIVE</span>' : '<span class="tag t-ok">รอเล่น</span>'}</div>`;
+function renderQueues() {
+  const q = songList(["approved", "playing"]), d = songList("finished").reverse();
+  const none = "<p class=\"empty\">ยังไม่มีเพลงในคิว ส่งคำขอเพลงแรกได้เลย</p>";
+  $("homeQueue").innerHTML = q.length ? q.map(([, s], i) => qRow(s, i)).join("") : none;
+  $("queueList").innerHTML = q.length ? q.map(([, s], i) => qRow(s, i)).join("") : none;
+  $("doneList").innerHTML = d.length ? d.map(([, s]) => `<div class="item"><div class="info"><div class="name">${esc(s.title)}</div><div class="meta">ผู้ขอ: ${esc(s.requester)}</div></div><span class="tag t-done">เล่นแล้ว</span></div>`).join("") : "<p class=\"empty\">ยังไม่มีเพลงที่เล่นจบ</p>";
+  $("cntWait").textContent = songList("approved").length; $("cntDone").textContent = d.length;
+}
+function renderReco() {
+  const l = Object.values(recos);
+  $("recoWrap").classList.toggle("hidden", !l.length);
+  $("recoChips").innerHTML = l.map(r => `<button class="chip" data-reco="${esc(r.title)}">${esc(r.title)}</button>`).join("");
+}
+function renderArtists() {
+  const voted = getVoted(), list = artistList(), max = Math.max(1, ...list.map(([, a]) => a.votes || 0));
+  $("artistList").innerHTML = list.length ? list.map(([id, a], i) => {
+    const done = voted.includes(id);
+    return `<div class="item wrapm"><span class="rank">#${i + 1}</span>
+      <div class="info"><div class="name">${esc(a.name)}</div><div class="meta">${esc(a.role)}</div><div class="meta">🎶 คะแนนโหวต: ${a.votes || 0} โน้ต</div>
+        <div class="bar"><i style="width:${Math.round((a.votes || 0) / max * 100)}%"></i></div></div>
+      <div class="votebox">${done ? "<button disabled>⭐ โหวตแล้ว</button>" :
+        `<select data-sel="${id}" aria-label="จำนวนโน้ต">${[1,2,3,4,5].map(n => `<option value="${n}"${(sel[id] || 1) == n ? " selected" : ""}>${n} โน้ต</option>`).join("")}</select><button data-vote="${id}">โหวต</button>`}</div></div>`;
+  }).join("") : "<p class=\"empty\">ยังไม่มีนักดนตรีให้โหวต ทีมงานกำลังเพิ่มรายชื่อ</p>";
+}
+function renderAdmin() {
+  const p = songList("pending"), a = songList(["approved", "playing"]);
+  $("stTotal").textContent = Object.keys(songs).length; $("stPending").textContent = p.length; $("stApproved").textContent = a.length;
+  const msg = s => s.message ? `<div class="meta">ข้อความ: ${esc(s.message)}</div>` : "";
+  $("pendingList").innerHTML = p.length ? p.map(([id, s]) => `<div class="item wrapm"><div class="info"><div class="name">${esc(s.title)}</div><div class="meta">ผู้ขอ: ${esc(s.requester)}</div>${msg(s)}</div>
+    <div class="acts"><button class="ok" data-approve="${id}">อนุมัติ</button><button class="bad" data-reject="${id}">ปฏิเสธ</button></div></div>`).join("") : "<p class=\"empty\">ไม่มีคำขอค้างอยู่</p>";
+  $("approvedList").innerHTML = a.length ? a.map(([id, s]) => `<div class="item wrapm"><div class="info"><div class="name">${esc(s.title)} ${s.status === "playing" ? '<span class="tag t-live">LIVE</span>' : ""}</div><div class="meta">ผู้ขอ: ${esc(s.requester)}</div>${msg(s)}</div>
+    <div class="acts">${s.status === "playing" ? `<button data-finish="${id}">จบเพลง</button>` : `<button class="ok" data-play="${id}">เริ่มเล่น</button>`}<button class="bad" data-reject="${id}">ลบ</button></div></div>`).join("") : "<p class=\"empty\">ยังไม่มีเพลงที่อนุมัติ</p>";
+  const r = Object.entries(recos);
+  $("adminReco").innerHTML = r.length ? r.map(([id, x]) => `<div class="item"><div class="info name">${esc(x.title)}</div><button class="bad" data-delreco="${id}">ลบ</button></div>`).join("") : "<p class=\"empty\">ยังไม่มีเพลงแนะนำ</p>";
+  const l = artistList();
+  $("adminArtists").innerHTML = l.length ? `<table><tr><th>อันดับ</th><th>ชื่อ</th><th>ตำแหน่ง</th><th class="n">โน้ต</th><th></th></tr>${l.map(([id, x], i) =>
+    `<tr><td>#${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.role)}</td><td class="n">${x.votes || 0}</td><td class="n"><button class="bad" data-delartist="${id}">ลบ</button></td></tr>`).join("")}</table>` : "<p class=\"empty\">ยังไม่มีนักดนตรี</p>";
+}
+
+/* ---------- Actions ---------- */
+async function textBitmap(text, h, fontPx, maxW, opt = {}) {
+  const font = `${opt.weight || 600} ${fontPx}px Sarabun, Tahoma, sans-serif`;
+  await document.fonts.load(font, text);
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  ctx.font = font;
+  const W = Math.ceil((Math.min(maxW, Math.ceil(ctx.measureText(text).width) + 8)) / 8) * 8;
+  c.width = W; c.height = h;
+  ctx.font = font;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, h);
+  ctx.fillStyle = "#fff"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(text, 2, Math.round(h * (opt.base || 0.76)));
+  const px = ctx.getImageData(0, 0, W, h).data, bpr = W / 8, out = new Uint8Array(bpr * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4] > (opt.thr || 110)) out[y * bpr + (x >> 3)] |= 0x80 >> (x & 7);
+  let bin = ""; for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+  return { w: W, h, d: btoa(bin) };
+}
+async function removeSong(id) {
+  const up = { [`songs/${id}`]: null };
+  if (current.status === "playing" && current.songId === id) up.currentPlaying = WAITING;
+  await update(ref(db), up);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.nav) return nav(d.nav);
+  if (d.reco) { $("songName").value = d.reco; $("songName").focus(); return; }
+  if (d.pick !== undefined) { const t = suggs[d.pick]; $("songName").value = `${t.trackName} - ${t.artistName}`; hideSugg(); return; }
+  if (d.react) return sendReact(d.react);
+  try {
+    if (d.vote) {
+      const id = d.vote, n = Number(sel[id] || 1), voted = getVoted();
+      if (voted.includes(id)) return toast("โหวตนักดนตรีคนนี้ไปแล้ว");
+      b.disabled = true;
+      await runTransaction(ref(db, `artists/${id}/votes`), v => (v || 0) + n);
+      localStorage.setItem("myVotedArtists", JSON.stringify([...voted, id]));
+      toast(`โหวตแล้ว ${n} โน้ต`); renderArtists();
+    } else if (d.approve) { await update(ref(db, `songs/${d.approve}`), { status: "approved" }); toast("อนุมัติแล้ว"); }
+    else if (d.reject) { await removeSong(d.reject); toast("ลบเพลงแล้ว"); }
+    else if (d.play) {
+      const s = songs[d.play], up = {};
+      Object.entries(songs).forEach(([id, x]) => { if (x.status === "playing") up[`songs/${id}/status`] = "finished"; });
+      up[`songs/${d.play}/status`] = "playing";
+      let titleImg = null, reqImg = null, ledImg = null;
+      try {
+        [titleImg, reqImg, ledImg] = await Promise.all([textBitmap(s.title, 24, 18, 768), textBitmap(`ผู้ขอ: ${s.requester}`, 20, 15, 512), textBitmap(`${s.title}   |   ผู้ขอ: ${s.requester}`, 16, 11, 1536, { weight: 500, base: 0.84, thr: 90 })]);
+      } catch (imgErr) { console.error(imgErr); }
+      up.currentPlaying = { status: "playing", songId: d.play, title: s.title, requester: s.requester, note: s.message || "", startedAt: Date.now() };
+      if (titleImg && reqImg) { up.currentPlaying.titleImg = titleImg; up.currentPlaying.reqImg = reqImg; }
+      if (ledImg) up.currentPlaying.ledImg = ledImg;
+      await update(ref(db), up);
+    } else if (d.finish) await update(ref(db), { currentPlaying: WAITING, [`songs/${d.finish}/status`]: "finished" });
+    else if (d.delreco) await remove(ref(db, `recommendedSongs/${d.delreco}`));
+    else if (d.delartist) { if (confirm(`ลบ "${artists[d.delartist]?.name}" ออกจากรายชื่อนักดนตรี?`)) { await remove(ref(db, `artists/${d.delartist}`)); toast("ลบนักดนตรีแล้ว"); } }
+  } catch (err) { dbErr(err); toast("ทำรายการไม่สำเร็จ"); renderArtists(); }
+});
+document.addEventListener("change", e => { if (e.target.dataset.sel) sel[e.target.dataset.sel] = e.target.value; });
+document.addEventListener("click", e => { if (!e.target.closest(".sw")) hideSugg(); });
+
+$("sendSong").onclick = async () => {
+  const title = $("songName").value.trim(), requester = $("reqName").value.trim(), message = $("reqMsg").value.trim();
+  if (!title || !requester) return toast("กรอกชื่อเพลง และชื่อผู้ขอ / ห้อง ให้ครบ");
+  try {
+    await push(ref(db, "songs"), { title, requester, message, status: "pending", timestamp: Date.now() });
+    ["songName", "reqName", "reqMsg"].forEach(i => $(i).value = ""); hideSugg();
+    toast("ส่งคำขอแล้ว รอทีมงานอนุมัติ");
+  } catch (err) { dbErr(err); toast("ส่งไม่สำเร็จ"); }
+};
+$("addArtist").onclick = async () => {
+  const name = $("newArtist").value.trim(), role = $("newRole").value.trim();
+  if (!name || !role) return toast("กรอกชื่อและตำแหน่งในวงให้ครบ");
+  try { await push(ref(db, "artists"), { name, role, votes: 0 }); $("newArtist").value = ""; $("newRole").value = ""; toast("เพิ่มนักดนตรีแล้ว"); } catch (err) { dbErr(err); }
+};
+$("addReco").onclick = async () => {
+  const title = $("newReco").value.trim(); if (!title) return toast("กรอกชื่อเพลงก่อน");
+  try { await push(ref(db, "recommendedSongs"), { title }); $("newReco").value = ""; toast("เพิ่มเพลงแนะนำแล้ว"); } catch (err) { dbErr(err); }
+};
+$("resetVotes").onclick = () => { localStorage.removeItem("myVotedArtists"); renderArtists(); toast("ล้างสิทธิ์โหวตในเครื่องนี้แล้ว"); };
+
+/* ---------- iTunes search ---------- */
+let suggs = [], st, ctl;
+const hideSugg = () => $("sugg").classList.add("hidden");
+$("songName").addEventListener("input", () => {
+  clearTimeout(st); const q = $("songName").value.trim();
+  if (q.length < 2) return hideSugg();
+  st = setTimeout(async () => {
+    ctl?.abort(); ctl = new AbortController();
+    try {
+      const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=th&media=music&limit=6`, { signal: ctl.signal });
+      suggs = (await r.json()).results || [];
+      $("sugg").innerHTML = suggs.map((t, i) => `<button data-pick="${i}"><img src="${esc(t.artworkUrl60)}" alt=""><div><b>${esc(t.trackName)}</b><span>${esc(t.artistName)}</span></div></button>`).join("");
+      $("sugg").classList.toggle("hidden", !suggs.length);
+    } catch (err) { if (err.name !== "AbortError") hideSugg(); }
+  }, 400);
+});
+
+/* ---------- Reactions ---------- */
+const EMOJI = ["🔥", "👏", "❤️", "🎸"];
+let lastReact = 0;
+function float(emoji) {
+  const s = document.createElement("span"); s.className = "fl"; s.textContent = emoji;
+  s.style.left = (8 + Math.random() * 84) + "%"; $("floaters").appendChild(s); setTimeout(() => s.remove(), 2300);
+}
+async function sendReact(emoji) {
+  if (Date.now() - lastReact < 400) return; lastReact = Date.now();
+  try { const r = await push(ref(db, "reactions"), { emoji, ts: Date.now() }); setTimeout(() => remove(r).catch(() => {}), 6000); } catch (err) { dbErr(err); }
+}
+const attached = Date.now();
+onChildAdded(query(ref(db, "reactions"), limitToLast(5)), s => {
+  const v = s.val(); if (Date.now() - attached < 1500 || !v || !EMOJI.includes(v.emoji)) return; float(v.emoji);
+}, dbErr);
+
+/* ---------- Admin ---------- */
+$("goSetup").onclick = () => { $("setEvent").value = config.eventName || ""; $("setPin").value = ""; adminSub("adminSetup"); };
+$("setupBack").onclick = () => adminSub(isAdmin ? "adminDash" : "adminLogin");
+$("doLogin").onclick = () => {
+  if ($("loginPin").value === String(config.adminPin ?? DEFAULT_CONFIG.adminPin)) { isAdmin = true; sessionStorage.setItem("isAdmin", "1"); $("loginPin").value = ""; adminSub("adminDash"); }
+  else toast("รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง");
+};
+$("loginPin").addEventListener("keydown", e => { if (e.key === "Enter") $("doLogin").click(); });
+$("saveSetup").onclick = async () => {
+  const eventName = $("setEvent").value.trim(), adminPin = $("setPin").value.trim();
+  if (!eventName || !adminPin) return toast("กรอกชื่องานและรหัสผ่านให้ครบ");
+  try { await set(ref(db, "config"), { eventName, adminPin }); isAdmin = true; sessionStorage.setItem("isAdmin", "1"); toast("บันทึกแล้ว"); adminSub("adminDash"); } catch (err) { dbErr(err); }
+};
+$("logout").onclick = () => { isAdmin = false; sessionStorage.removeItem("isAdmin"); nav("homeView"); };
+
+renderNav(); renderNow(); renderQueues(); renderArtists(); renderReco(); renderAdmin();
+</script>
+</body>
+</html>
