@@ -10,7 +10,7 @@
 :root{--bg:#0b0c14;--card:#131522;--side:#0e0f1a;--line:#23263d;--text:#eceefb;--muted:#8b90b3;--purple:#8b5cf6;--btn:#7c3aed;--pink:#ec4899;--red:#ff2e4c;--green:#34d399}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--text);font:400 16px/1.55 Sarabun,sans-serif;min-height:100vh}
+body{background:var(--bg);color:var(--text);font:400 16px/1.55 Sarabun,sans-serif;min-height:100vh;overflow-x:hidden}
 h1,h2,h3,.ui{font-family:Prompt,Sarabun,sans-serif}
 h2{font-size:1.1rem;font-weight:600;margin-bottom:12px}
 .hidden{display:none!important}
@@ -37,14 +37,14 @@ label:first-of-type{margin-top:0}
 .nb.on{color:#fff;background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(236,72,153,.12));box-shadow:inset 3px 0 0 var(--pink)}
 .bottom .nb{flex-direction:column;gap:2px;font-size:.72rem;padding:9px 4px;border-radius:0;justify-content:center;box-shadow:none}
 .bottom .nb.on{background:none;color:var(--pink)}
-main{padding:20px 16px 110px;max-width:1100px;margin:0 auto}
+main{padding:20px 16px 110px;max-width:1100px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
 .top{margin-bottom:18px}
 .top h1{font-size:1.5rem}
 .top p{color:var(--muted)}
-.grid2{display:grid;gap:16px}
+.grid2{display:flex;flex-direction:column;gap:16px;flex:1;min-width:0}
 .stack{display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-@media(min-width:768px){.side{display:flex}.bottom{display:none}main{margin-left:220px;max-width:none;padding:28px 32px 48px}.grid2{grid-template-columns:1fr 1fr;align-items:start}}
+@media(min-width:768px){.side{display:flex}.bottom{display:none}main{margin-left:220px;max-width:none;padding:28px 32px 48px}.grid2{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}}
 @media(min-width:1180px){main{margin:0 auto;padding-left:252px;max-width:1380px}}
 /* now playing */
 .now{position:relative;overflow:hidden}
@@ -94,7 +94,7 @@ main{padding:20px 16px 110px;max-width:1100px;margin:0 auto}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--pink))}
 .votebox{display:flex;gap:6px}
 .votebox select{width:auto;padding:9px 6px}
-.narrow{max-width:420px;margin:0 auto}
+.narrow{max-width:420px;width:100%;margin:0 auto}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{padding:9px 6px;text-align:left;border-top:1px solid var(--line)}
 th{color:var(--muted);font-weight:500;border-top:0}
@@ -104,6 +104,20 @@ th{color:var(--muted);font-weight:500;border-top:0}
 #err{margin:0 0 16px;background:#2a0f18;border:1px solid var(--red);border-radius:12px;padding:14px 16px;font-size:.92rem}
 #err b{display:block;margin-bottom:4px}
 code{background:#0e1020;padding:1px 6px;border-radius:6px}
+.view:not(.hidden){flex:1;display:flex;flex-direction:column;min-width:0}
+.view.center:not(.hidden){justify-content:center}
+#adminDash:not(.hidden){flex:1;display:flex;flex-direction:column;min-width:0}
+.grid2>*{min-width:0}
+.grid2>.stack:last-child{flex:1}
+.stack>.card:last-child,.grid2>.card:last-child,.view>.card:last-child{flex:1}
+.fill{display:flex;flex-direction:column}
+.fill>[id]{flex:1;display:flex;flex-direction:column}
+.fill .empty{margin:auto;text-align:center}
+.warn{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,46,76,.12);border:1px solid var(--red);color:#ffb3bf;font-size:.9rem}
+.modal{position:fixed;inset:0;background:rgba(5,6,12,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal>.card{width:100%;max-width:480px;max-height:90dvh;overflow:auto}
+#sumBody .item:first-child .rank{color:var(--pink)}
+.admtools{margin-bottom:16px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(10px);background:#fff;color:#0b0c14;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media(min-width:768px){#toast{bottom:28px}}
@@ -135,6 +149,7 @@ code{background:#0e1020;padding:1px 6px;border-radius:6px}
         <div id="recoWrap" class="hidden"><label style="margin-top:0">เพลงแนะนำที่วงเล่นได้</label><div class="chips" id="recoChips"></div></div>
         <label for="songName">ชื่อเพลง / ศิลปิน *</label>
         <div class="sw"><input id="songName" maxlength="120" autocomplete="off" placeholder="พิมพ์เพื่อค้นหาเพลง"><div id="sugg" class="sugg hidden"></div></div>
+        <div id="dupWarn" class="warn hidden" role="alert"></div>
         <label for="reqName">ชื่อผู้ขอ / ห้อง *</label>
         <input id="reqName" maxlength="60">
         <label for="reqMsg">ข้อความฝากถึงดีเจ / ในงาน (ไม่บังคับ)</label>
@@ -142,7 +157,7 @@ code{background:#0e1020;padding:1px 6px;border-radius:6px}
         <button id="sendSong" class="full">ส่งคำขอเพลง</button>
       </div>
     </div>
-    <div class="card"><h2>คิวถัดไป</h2><div id="homeQueue"></div></div>
+    <div class="card fill"><h2>คิวถัดไป</h2><div id="homeQueue"></div></div>
   </div>
 </section>
 
@@ -151,16 +166,16 @@ code{background:#0e1020;padding:1px 6px;border-radius:6px}
   <div class="top"><h1>คิวเพลง</h1></div>
   <div class="stats"><div><b id="cntWait">0</b>รอเล่น</div><div><b id="cntDone">0</b>เล่นไปแล้ว</div></div>
   <div class="grid2">
-    <div class="card"><h2>พร้อมเล่น</h2><div id="queueList"></div></div>
-    <div class="card"><h2>เล่นจบแล้ว</h2><div id="doneList"></div></div>
+    <div class="card fill"><h2>พร้อมเล่น</h2><div id="queueList"></div></div>
+    <div class="card fill"><h2>เล่นจบแล้ว</h2><div id="doneList"></div></div>
   </div>
 </section>
 
 <!-- โหวต -->
 <section id="voteView" class="view hidden">
   <div class="top"><h1>โหวตนักดนตรีในดวงใจ</h1><p>เลือก 1–5 โน้ต โหวตได้ครั้งเดียวต่อนักดนตรีหนึ่งคน</p></div>
-  <div class="card"><div id="artistList"></div></div>
-  <button class="link" id="resetVotes" style="margin-top:12px">ล้างสิทธิ์โหวตในเครื่องนี้ (ทดสอบ)</button>
+  <div class="card fill"><div id="artistList"></div></div>
+  
 </section>
 
 <!-- ทีมงาน -->
@@ -181,6 +196,9 @@ code{background:#0e1020;padding:1px 6px;border-radius:6px}
   <div id="adminDash" class="hidden">
     <div class="top row" style="justify-content:space-between;align-items:center"><h1>แผงควบคุม</h1><button id="logout" class="ghost">ออกจากระบบ</button></div>
     <div class="stats"><div><b id="stTotal">0</b>คำขอทั้งหมด</div><div><b id="stPending">0</b>รอตรวจสอบ</div><div><b id="stApproved">0</b>ในคิว</div></div>
+    <div class="card admtools"><h2>จบงานและจัดการโหวต</h2>
+      <div class="row"><button id="openSummary">สรุปผลโหวต</button><button id="clearLocalVotes" class="ghost">ล้างสิทธิ์โหวตในเครื่องนี้</button><button id="resetScores" class="ghost">รีเซ็ตคะแนนโหวต</button><button id="wipeOpen" class="bad">ล้างข้อมูลและเริ่มงานใหม่</button></div>
+    </div>
     <div class="grid2">
       <div class="stack">
         <div class="card"><h2>คำขอใหม่ที่รอตรวจสอบ</h2><div id="pendingList"></div></div>
@@ -198,6 +216,20 @@ code{background:#0e1020;padding:1px 6px;border-radius:6px}
   </div>
 </section>
 </main>
+<div id="wipeModal" class="modal hidden"><div class="card">
+  <h2>ล้างข้อมูลและเริ่มงานใหม่</h2>
+  <p class="meta">จะลบเพลงที่ขอ นักดนตรี คะแนนโหวต และเพลงแนะนำทั้งหมด แล้วให้ตั้งชื่องานและรหัสผ่านใหม่ ย้อนกลับไม่ได้</p>
+  <label for="wipePin">ยืนยันด้วยรหัสผ่านแอดมินปัจจุบัน</label>
+  <input id="wipePin" type="password" inputmode="numeric" autocomplete="off">
+  <div class="row" style="margin-top:16px"><button id="wipeConfirm" class="bad">ล้างข้อมูลทั้งหมด</button><button id="wipeCancel" class="ghost">ยกเลิก</button></div>
+</div></div>
+<div id="summaryModal" class="modal hidden"><div class="card">
+  <span class="badge">สรุปผลโหวต</span>
+  <h2 id="sumTitle" style="margin-top:8px"></h2>
+  <div id="sumBody"></div>
+  <p class="meta" id="sumTotal" style="margin-top:12px"></p>
+  <button id="closeSummary" class="full">ปิด</button>
+</div></div>
 <div id="floaters"></div>
 <div id="toast" role="status"></div>
 
@@ -251,17 +283,26 @@ function nav(id) {
   if (id === "adminView") adminSub(isAdmin ? "adminDash" : "adminLogin");
   renderNav(); window.scrollTo(0, 0);
 }
-function adminSub(id) { ["adminSetup", "adminLogin", "adminDash"].forEach(x => $(x).classList.toggle("hidden", x !== id)); }
+function adminSub(id) {
+  ["adminSetup", "adminLogin", "adminDash"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  $("adminView").classList.toggle("center", id !== "adminDash");
+}
 
 /* ---------- Firebase listeners ---------- */
 onValue(ref(db, "config"), s => {
   if (!s.exists()) { set(ref(db, "config"), DEFAULT_CONFIG); return; }
   config = s.val();
+  const round = String(config.voteRound || 0);
+  if (localStorage.getItem("myVoteRound") !== round) {
+    localStorage.removeItem("myVotedArtists");
+    localStorage.setItem("myVoteRound", round);
+    renderArtists();
+  }
   const n = config.eventName || DEFAULT_CONFIG.eventName;
   $("eventTitle").textContent = n; $("logoName").textContent = n; document.title = n;
 }, dbErr);
-onValue(ref(db, "songs"), s => { songs = s.val() || {}; renderQueues(); renderAdmin(); }, dbErr);
-onValue(ref(db, "artists"), s => { artists = s.val() || {}; renderArtists(); renderAdmin(); }, dbErr);
+onValue(ref(db, "songs"), s => { songs = s.val() || {}; renderQueues(); renderAdmin(); checkDup(); }, dbErr);
+onValue(ref(db, "artists"), s => { artists = s.val() || {}; renderArtists(); renderAdmin(); if (!$("summaryModal").classList.contains("hidden")) renderSummary(); }, dbErr);
 onValue(ref(db, "recommendedSongs"), s => { recos = s.val() || {}; renderReco(); renderAdmin(); }, dbErr);
 onValue(ref(db, "currentPlaying"), s => {
   if (!s.exists()) set(ref(db, "currentPlaying"), WAITING);
@@ -320,6 +361,33 @@ function renderAdmin() {
     `<tr><td>#${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.role)}</td><td class="n">${x.votes || 0}</td><td class="n"><button class="bad" data-delartist="${id}">ลบ</button></td></tr>`).join("")}</table>` : "<p class=\"empty\">ยังไม่มีนักดนตรี</p>";
 }
 
+/* ---------- Duplicate check ---------- */
+const normSong = t => String(t || "").trim().replace(/\s+/g, " ").toLowerCase();
+const STATUS_TH = { pending: "รอทีมงานตรวจสอบ", approved: "อยู่ในคิวแล้ว", playing: "กำลังเล่นอยู่" };
+function findDup(title) {
+  const n = normSong(title);
+  if (!n) return null;
+  for (const v of Object.values(songs)) if (STATUS_TH[v.status] && normSong(v.title) === n) return v;
+  return null;
+}
+function checkDup() {
+  const v = findDup($("songName").value), w = $("dupWarn");
+  if (v) { w.textContent = `เพลงนี้มีในคิวแล้ว (สถานะ: ${STATUS_TH[v.status]}) ไม่ต้องขอซ้ำ`; w.classList.remove("hidden"); }
+  else w.classList.add("hidden");
+  return v;
+}
+
+/* ---------- Vote summary ---------- */
+function renderSummary() {
+  const list = artistList(), max = Math.max(1, ...list.map(([, a]) => a.votes || 0));
+  const total = list.reduce((n, [, a]) => n + (a.votes || 0), 0);
+  $("sumTitle").textContent = config.eventName || DEFAULT_CONFIG.eventName;
+  $("sumBody").innerHTML = list.length ? list.map(([, a], i) => `<div class="item"><span class="rank">#${i + 1}</span>
+    <div class="info"><div class="name">${esc(a.name)}</div><div class="meta">${esc(a.role)}</div><div class="bar"><i style="width:${Math.round((a.votes || 0) / max * 100)}%"></i></div></div>
+    <div class="name">${a.votes || 0} โน้ต</div></div>`).join("") : '<p class="empty">ยังไม่มีข้อมูลโหวต</p>';
+  $("sumTotal").textContent = `โน้ตรวมทั้งหมด ${total} โน้ต จากนักดนตรี ${list.length} คน`;
+}
+
 /* ---------- Actions ---------- */
 async function textBitmap(text, h, fontPx, maxW, opt = {}) {
   const font = `${opt.weight || 600} ${fontPx}px Sarabun, Tahoma, sans-serif`;
@@ -347,8 +415,8 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (d.nav) return nav(d.nav);
-  if (d.reco) { $("songName").value = d.reco; $("songName").focus(); return; }
-  if (d.pick !== undefined) { const t = suggs[d.pick]; $("songName").value = `${t.trackName} - ${t.artistName}`; hideSugg(); return; }
+  if (d.reco) { $("songName").value = d.reco; $("songName").focus(); checkDup(); return; }
+  if (d.pick !== undefined) { const t = suggs[d.pick]; $("songName").value = `${t.trackName} - ${t.artistName}`; hideSugg(); checkDup(); return; }
   if (d.react) return sendReact(d.react);
   try {
     if (d.vote) {
@@ -383,12 +451,17 @@ document.addEventListener("click", e => { if (!e.target.closest(".sw")) hideSugg
 $("sendSong").onclick = async () => {
   const title = $("songName").value.trim(), requester = $("reqName").value.trim(), message = $("reqMsg").value.trim();
   if (!title || !requester) return toast("กรอกชื่อเพลง และชื่อผู้ขอ / ห้อง ให้ครบ");
+  const dup = findDup(title);
+  if (dup) { checkDup(); return toast(`เพลงนี้มีในคิวแล้ว (${STATUS_TH[dup.status]})`); }
+  $("sendSong").disabled = true;
   try {
     await push(ref(db, "songs"), { title, requester, message, status: "pending", timestamp: Date.now() });
-    ["songName", "reqName", "reqMsg"].forEach(i => $(i).value = ""); hideSugg();
+    ["songName", "reqName", "reqMsg"].forEach(i => $(i).value = ""); hideSugg(); checkDup();
     toast("ส่งคำขอแล้ว รอทีมงานอนุมัติ");
   } catch (err) { dbErr(err); toast("ส่งไม่สำเร็จ"); }
+  finally { $("sendSong").disabled = false; }
 };
+$("songName").addEventListener("input", checkDup);
 $("addArtist").onclick = async () => {
   const name = $("newArtist").value.trim(), role = $("newRole").value.trim();
   if (!name || !role) return toast("กรอกชื่อและตำแหน่งในวงให้ครบ");
@@ -398,7 +471,29 @@ $("addReco").onclick = async () => {
   const title = $("newReco").value.trim(); if (!title) return toast("กรอกชื่อเพลงก่อน");
   try { await push(ref(db, "recommendedSongs"), { title }); $("newReco").value = ""; toast("เพิ่มเพลงแนะนำแล้ว"); } catch (err) { dbErr(err); }
 };
-$("resetVotes").onclick = () => { localStorage.removeItem("myVotedArtists"); renderArtists(); toast("ล้างสิทธิ์โหวตในเครื่องนี้แล้ว"); };
+$("openSummary").onclick = () => { renderSummary(); $("summaryModal").classList.remove("hidden"); };
+$("closeSummary").onclick = () => $("summaryModal").classList.add("hidden");
+$("clearLocalVotes").onclick = () => { localStorage.removeItem("myVotedArtists"); renderArtists(); toast("ล้างสิทธิ์โหวตในเครื่องนี้แล้ว"); };
+$("resetScores").onclick = async () => {
+  if (!confirm("รีเซ็ตคะแนนโหวตของนักดนตรีทุกคนเป็น 0 และเปิดให้ทุกเครื่องโหวตใหม่ได้?")) return;
+  const up = { "config/voteRound": (config.voteRound || 0) + 1 };
+  Object.keys(artists).forEach(id => { up[`artists/${id}/votes`] = 0; });
+  try { await update(ref(db), up); localStorage.removeItem("myVotedArtists"); renderArtists(); toast("รีเซ็ตคะแนนโหวตแล้ว"); } catch (err) { dbErr(err); }
+};
+$("wipeOpen").onclick = () => { $("wipePin").value = ""; $("wipeModal").classList.remove("hidden"); $("wipePin").focus(); };
+$("wipeCancel").onclick = () => $("wipeModal").classList.add("hidden");
+$("wipePin").addEventListener("keydown", e => { if (e.key === "Enter") $("wipeConfirm").click(); });
+$("wipeConfirm").onclick = async () => {
+  if ($("wipePin").value !== String(config.adminPin ?? DEFAULT_CONFIG.adminPin)) return toast("รหัสผ่านไม่ถูกต้อง");
+  try {
+    await update(ref(db), { songs: null, artists: null, recommendedSongs: null, reactions: null, currentPlaying: WAITING, "config/voteRound": (config.voteRound || 0) + 1 });
+    localStorage.removeItem("myVotedArtists");
+    $("wipeModal").classList.add("hidden");
+    $("setEvent").value = ""; $("setPin").value = "";
+    adminSub("adminSetup");
+    toast("ล้างข้อมูลแล้ว ตั้งชื่องานและรหัสผ่านใหม่ได้เลย");
+  } catch (err) { dbErr(err); toast("ล้างข้อมูลไม่สำเร็จ"); }
+};
 
 /* ---------- iTunes search ---------- */
 let suggs = [], st, ctl;
@@ -444,7 +539,7 @@ $("loginPin").addEventListener("keydown", e => { if (e.key === "Enter") $("doLog
 $("saveSetup").onclick = async () => {
   const eventName = $("setEvent").value.trim(), adminPin = $("setPin").value.trim();
   if (!eventName || !adminPin) return toast("กรอกชื่องานและรหัสผ่านให้ครบ");
-  try { await set(ref(db, "config"), { eventName, adminPin }); isAdmin = true; sessionStorage.setItem("isAdmin", "1"); toast("บันทึกแล้ว"); adminSub("adminDash"); } catch (err) { dbErr(err); }
+  try { await update(ref(db, "config"), { eventName, adminPin }); isAdmin = true; sessionStorage.setItem("isAdmin", "1"); toast("บันทึกแล้ว"); adminSub("adminDash"); } catch (err) { dbErr(err); }
 };
 $("logout").onclick = () => { isAdmin = false; sessionStorage.removeItem("isAdmin"); nav("homeView"); };
 
