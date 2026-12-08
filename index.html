@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MUSIQ-APP-31 — ขอเพลง โหวตนักดนตรี & เนื้อเพลงสด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #080a10;
+      --bg-card: rgba(18, 23, 36, 0.9);
+      --bg-card-alt: rgba(25, 32, 50, 0.88);
+      --bg-input: rgba(9, 12, 20, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f4f7fd;
+      --text-secondary: #9aa4b8;
+      --text-muted: #667085;
+      --accent: #ff2e63;
+      --accent-2: #7c3aed;
+      --accent-cyan: #06b6d4;
+      --accent-gold: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow-glow: 0 12px 32px -8px rgba(255, 46, 99, 0.38);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --nav-height: 68px;
+      --sidebar-width: 244px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Outfit', 'Noto Sans Thai', sans-serif;
+      min-height: 100dvh;
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 10%, rgba(255, 46, 99, 0.14), transparent 42%),
+        radial-gradient(circle at 86% 16%, rgba(124, 58, 237, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 96%, rgba(6, 182, 212, 0.08), transparent 45%);
+    }
+
+    button, .pressable {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active, .pressable:active {
+      transform: scale(0.94);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 46, 99, 0.16);
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      accent-color: var(--accent);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-height) + 16px);
+    }
+
+    .sidebar { display: none; }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap { min-width: 0; }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      max-width: 100%;
+    }
+
+    .event-pill strong {
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .event-pill strong.missing-event {
+      color: #fca5a5;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .view-section.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .stack-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .now-playing-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 46, 99, 0.16), rgba(124, 58, 237, 0.16) 55%, rgba(17, 21, 32, 0.95));
+      border: 1px solid rgba(255, 46, 99, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .np-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .np-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 46, 99, 0.22);
+      color: #ff85a6;
+    }
+
+    .np-tag.standby {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-secondary);
+    }
+
+    .equalizer {
+      display: none;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .equalizer.active { display: flex; }
+
+    .eq-bar {
+      width: 3.5px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, var(--accent), var(--accent-cyan));
+      animation: eqBounce 0.9s infinite ease-in-out;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .np-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .np-meta {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .np-note {
+      display: inline-block;
+      font-size: 0.84rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .reaction-bar {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .reaction-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .reaction-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 46, 99, 0.45);
+    }
+
+    .reaction-btn.popped { animation: popGlow 0.36s ease; }
+
+    @keyframes popGlow {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 46, 99, 0.6); }
+      50% { transform: scale(1.14); box-shadow: 0 0 0 8px rgba(255, 46, 99, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 46, 99, 0); }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      font-size: 1.65rem;
+      pointer-events: none;
+      z-index: 999;
+      animation: floatUpFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      35% { opacity: 1; transform: translate(-50%, -26px) scale(1.22); }
+      100% { opacity: 0; transform: translate(-50%, -78px) scale(0.95); }
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      margin-top: 5px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .field-hint.warn { color: #fcd34d; }
+    .field-hint.ok { color: #6ee7b7; }
+
+    .banner-warn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #fecaca;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .dup-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .dup-alert.show { display: flex; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 140px;
+      background: linear-gradient(135deg, var(--accent), #e11d48);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-primary:hover { filter: brightness(1.07); }
+
+    .btn-secondary {
+      background: rgba(124, 58, 237, 0.2);
+      border-color: rgba(124, 58, 237, 0.45);
+      color: #ddd6fe;
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.38);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Existing Events Selector List */
+    .existing-events-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .event-pick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      width: 100%;
+    }
+
+    .event-pick-item:hover, .event-pick-item.selected {
+      background: rgba(255, 46, 99, 0.14);
+      border-color: rgba(255, 46, 99, 0.5);
+    }
+
+    .qr-box-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: #0b0f19;
+      margin: 12px 0;
+    }
+
+    .qr-poster-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0b0f19;
+    }
+
+    .qr-poster-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #be123c;
+      background: #ffe4e6;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .qr-poster-sub {
+      font-size: 0.8rem;
+      color: #334155;
+      word-break: break-all;
+    }
+
+    /* Lyrics Teleprompter UI */
+    .lyrics-toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .lyrics-control-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .slider-box {
+      background: rgba(10, 13, 21, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .lyrics-viewport {
+      position: relative;
+      height: 360px;
+      overflow-y: auto;
+      scroll-behavior: auto;
+      padding: 28px 18px 140px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(10, 13, 22, 0.96), rgba(16, 21, 35, 0.96));
+      border: 1px solid var(--border-strong);
+    }
+
+    .lyrics-line {
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .lyrics-line:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .lyrics-line.active-line {
+      background: rgba(255, 46, 99, 0.18);
+      color: #fff;
+      border-left: 3px solid var(--accent);
+    }
+
+    .lyrics-line.section-header {
+      color: #a78bfa;
+      font-size: 0.85em;
+      font-weight: 800;
+      margin-top: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .lyrics-fallback {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(15, 20, 34, 0.85);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      gap: 8px;
+    }
+
+    .lyrics-fallback-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      width: 100%;
+    }
+
+    .track-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 46, 99, 0.4);
+    }
+
+    .track-art {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1e2436;
+      flex-shrink: 0;
+    }
+
+    .track-info { min-width: 0; flex: 1; }
+
+    .track-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rec-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.14);
+      border: 1px solid rgba(124, 58, 237, 0.32);
+      color: #e9d5ff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-chip:hover { background: rgba(124, 58, 237, 0.26); }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .queue-main { min-width: 0; flex: 1; }
+
+    .queue-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .queue-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .status-waiting { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .status-approved { background: rgba(6, 182, 212, 0.16); color: #67e8f9; }
+    .status-playing { background: rgba(255, 46, 99, 0.22); color: #ff85a6; }
+
+    .artist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .artist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+    }
+
+    .artist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .artist-name { font-size: 1.02rem; font-weight: 800; }
+    .artist-role { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .score-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+
+    .note-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .note-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .note-btn:hover:not(:disabled) {
+      background: rgba(255, 46, 99, 0.22);
+      border-color: var(--accent);
+    }
+
+    .note-btn.selected-burst { animation: noteBurst 0.35s ease; }
+
+    @keyframes noteBurst {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); background: var(--accent); color: #fff; }
+      100% { transform: scale(1); }
+    }
+
+    .voted-lock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #121726;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .rank-row.top-1 {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(255, 255, 255, 0.04));
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .rank-bar-wrap {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-gold));
+      transition: width 0.5s ease;
+    }
+
+    .admin-subtabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .subtab-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .subtab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 440px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: #182035;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.success { border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .toast.error { border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(13, 17, 27, 0.95);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 100;
+      padding: 4px 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 12px;
+    }
+
+    .nav-btn .nav-icon { font-size: 1.1rem; line-height: 1; }
+
+    .nav-btn.active {
+      color: var(--text-primary);
+      background: rgba(255, 46, 99, 0.14);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      body::before, .sidebar, .bottom-nav, .topbar, .toast-container, .no-print { display: none !important; }
+      .main-content { padding: 0; max-width: 100%; }
+      .card { border: 1px solid #cbd5e1; background: #fff; color: #000; box-shadow: none; }
+      .qr-box-wrap { border: 2px solid #0f172a; }
+    }
+
+    @media (min-width: 768px) {
+      .app-shell { padding-bottom: 0; }
+      .bottom-nav { display: none; }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: var(--sidebar-width);
+        flex-shrink: 0;
+        background: rgba(14, 18, 29, 0.92);
+        border-right: 1px solid var(--border-subtle);
+        padding: 20px 14px;
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+      }
+
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px 18px;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 14px;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+
+      .side-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .side-nav-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+      }
+
+      .side-nav-btn.active {
+        background: linear-gradient(90deg, rgba(255, 46, 99, 0.22), rgba(124, 58, 237, 0.12));
+        color: #fff;
+        border: 1px solid rgba(255, 46, 99, 0.35);
+      }
+
+      .main-content { padding: 20px 24px 32px; }
+      .grid-2col { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+      .artist-grid { grid-template-columns: repeat(2, 1fr); }
+      .lyrics-control-grid { grid-template-columns: 1fr 1fr; }
+      .toast-container { align-items: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏆 สรุปผลโหวตนักดนตรี</div>
+          <div class="queue-sub" id="summaryEventName">งานปัจจุบัน</div>
+        </div>
+        <button class="btn btn-sm" id="closeSummaryBtn">✕ ปิดหน้าสรุปผล</button>
+      </div>
+      <div id="summaryList"></div>
+    </div>
+  </div>
+
+  <!-- Reset / New Event Modal -->
+  <div class="modal-backdrop" id="resetEventModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <div class="card-title">🔄 ล้างข้อมูลและเริ่มงานใหม่</div>
+        <button class="btn btn-sm" id="closeResetModalBtn">✕</button>
+      </div>
+      <p class="queue-sub" style="margin-bottom:14px;">
+        ยืนยันรหัสแอดมินปัจจุบันเพื่อล้างคิวเพลง คะแนนโหวต และเพลงแนะนำของงานนี้ แล้วตั้งชื่องาน รหัสงาน และรหัสผ่านใหม่
+      </p>
+      <div class="form-group">
+        <label class="form-label">รหัสผ่านแอดมินปัจจุบัน *</label>
+        <input type="password" id="currentPinConfirm" placeholder="กรอกรหัสผ่านปัจจุบัน" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">ชื่องานใหม่ *</label>
+        <input type="text" id="newEventNameInput" placeholder="เช่น วันวิชาการ / งานแต่งคุณบี-คุณต้น" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">รหัสงานใหม่ (ใช้ทำลิงก์และ QR Code เฉพาะหน้าขอเพลงของงานนี้) *</label>
+        <input type="text" id="newEventIdInput" placeholder="เช่น academic-day หรือ wedding-bt" />
+        <div class="field-hint" id="newEventIdHint">ระบบจะสร้างลิงก์เฉพาะหน้าขอเพลงของงานนี้ให้อัตโนมัติ</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">รหัสผ่านแอดมินใหม่ (ต้องไม่ซ้ำรหัสเดิมหรือรหัสงานอื่น อย่างน้อย 4 ตัว) *</label>
+        <input type="password" id="newAdminPinInput" placeholder="ตั้งรหัสผ่านใหม่ที่ไม่ซ้ำรหัสเดิม" />
+        <div class="field-hint" id="newPinCheckHint"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger btn-primary" id="confirmResetEventBtn">ยืนยันล้างข้อมูลและเริ่มงานใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">🎵</div>
+        <div>
+          <div class="brand-title">MUSIQ-APP-31</div>
+          <div class="queue-sub" id="sidebarEventLabel">พร้อมใช้งาน</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="side-nav-btn active" data-target="homeView"><span>🏠</span><span>หน้าขอเพลง</span></button>
+        <button class="side-nav-btn" data-target="lyricsView"><span>🎤</span><span>เนื้อเพลง</span></button>
+        <button class="side-nav-btn" data-target="queueView"><span>📜</span><span>คิวเพลง</span></button>
+        <button class="side-nav-btn" data-target="voteView"><span>⭐</span><span>โหวตนักดนตรี</span></button>
+        <button class="side-nav-btn" data-target="adminView"><span>🎛️</span><span>สร้างงาน / ทีมงาน</span></button>
+      </nav>
+      <div class="live-indicator" id="sidebarLiveStatus">
+        <span class="live-dot"></span>
+        <span>LIVE DB</span>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand-badge">🎵</div>
+          <div class="brand-title-wrap">
+            <div class="brand-title">MUSIQ-APP-31</div>
+            <div class="event-pill">
+              <span>งาน:</span>
+              <strong id="headerEventName" class="missing-event">ยังไม่ได้ระบุงาน</strong>
+            </div>
+          </div>
+        </div>
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          <span id="headerEventCode">NO-EVENT</span>
+        </div>
+      </header>
+
+      <!-- VIEW 1: HOME / REQUEST -->
+      <section class="view-section active" id="homeView">
+        <div class="grid-2col">
+          <div class="stack-gap">
+            <!-- Now Playing -->
+            <div class="now-playing-card" id="nowPlayingCard">
+              <div class="np-top">
+                <span class="np-tag standby" id="npBadge">STANDBY</span>
+                <div class="equalizer" id="npEqualizer">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+              </div>
+              <div class="np-title" id="npTitle">รอเพลงถัดไป...</div>
+              <div class="np-meta" id="npMeta">ส่งคำขอเพลงหรือกดรีแอคชันให้วงได้เลย</div>
+              <div class="np-note" id="npNote" style="display:none;"></div>
+
+              <div class="reaction-bar" id="reactionBar">
+                <button class="reaction-btn" data-emoji="🔥">🔥 <span id="rx-fire">0</span></button>
+                <button class="reaction-btn" data-emoji="👏">👏 <span id="rx-clap">0</span></button>
+                <button class="reaction-btn" data-emoji="❤️">❤️ <span id="rx-heart">0</span></button>
+                <button class="reaction-btn" data-emoji="🎸">🎸 <span id="rx-guitar">0</span></button>
+              </div>
+            </div>
+
+            <!-- Request Form -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎤 ส่งคำขอเพลง</div>
+              </div>
+
+              <div class="banner-warn" id="missingEventBanner" style="display:none;">
+                <span>⚠️</span>
+                <div>
+                  <div>โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน</div>
+                  <div style="font-size:0.78rem; font-weight:500; opacity:0.9; margin-top:2px;">
+                    ไม่พบข้อมูลงานที่ระบุในลิงก์นี้ จึงยังไม่สามารถส่งคำขอเพลงได้เพื่อกันข้อมูลปนกัน
+                  </div>
+                </div>
+              </div>
+
+              <form id="requestSongForm">
+                <div class="form-group">
+                  <label class="form-label" for="songTitleInput">ชื่อเพลง - ศิลปิน *</label>
+                  <input type="text" id="songTitleInput" placeholder="พิมพ์ชื่อเพลง หรือเลือกจากด้านล่าง" required autocomplete="off" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="requesterInput">ชื่อผู้ขอ</label>
+                  <input type="text" id="requesterInput" placeholder="เช่น โต๊ะ 4 / ม.3/2 หรือพิมพ์ชื่อเล่น" maxlength="40" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="noteInput">ข้อความถึงวง / ฝากบอก</label>
+                  <input type="text" id="noteInput" placeholder="เช่น ขอจังหวะสนุก ๆ ตอนพักเบรก" maxlength="80" />
+                </div>
+
+                <div class="dup-alert" id="duplicateAlert">
+                  <span>⚠️</span>
+                  <span id="duplicateAlertText">เพลงนี้อยู่ในคิวแล้ว</span>
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary" id="submitSongBtn">🚀 ส่งคำขอเพลง</button>
+                  <button type="button" class="btn btn-secondary" id="randomRecBtn">🎲 สุ่มเพลง</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="stack-gap">
+            <!-- Recommended Songs -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">✨ เพลงแนะนำจากวง</div>
+              </div>
+              <div class="rec-chips" id="recommendedList">
+                <div class="empty-state">ยังไม่มีเพลงแนะนำในงานนี้</div>
+              </div>
+            </div>
+
+            <!-- iTunes Search -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🔎 ค้นหาเพลงจาก iTunes</div>
+              </div>
+              <div class="form-group" style="margin-bottom:4px;">
+                <input type="text" id="itunesSearchInput" placeholder="พิมพ์ชื่อเพลงหรือศิลปินเพื่อค้นหา..." autocomplete="off" />
+              </div>
+              <div class="search-results" id="itunesResults"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LYRICS TELEPROMPTER -->
+      <section class="view-section" id="lyricsView">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🎤 เนื้อเพลงตามจังหวะ (Auto-Sync Lyrics)</div>
+              <div class="queue-sub" id="lyricsSongSubtitle">เพลงที่กำลังเล่น: รอเพลงถัดไป...</div>
+            </div>
+            <span class="status-badge status-waiting" id="lyricsSyncBadge">รอเพลง</span>
+          </div>
+
+          <div class="lyrics-toolbar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-success btn-sm" id="lyricsTogglePlayBtn" disabled>▶ เริ่มเลื่อนเนื้อเพลง</button>
+              <button type="button" class="btn btn-warning btn-sm" id="lyricsRestartBtn" disabled>⏮ เริ่มใหม่ท่อนแรก</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="lyricsJumpSectionBtn" disabled>⏭ ข้ามไปท่อนถัดไป</button>
+            </div>
+
+            <div class="lyrics-control-grid">
+              <div class="slider-box">
+                <div class="slider-top">
+                  <span>ความเร็วในการเลื่อน</span>
+                  <span id="lyricsSpeedValue">1.0x</span>
+                </div>
+                <input type="range" id="lyricsSpeedSlider" min="0.2" max="3.0" step="0.1" value="1.0" />
+              </div>
+
+              <div class="slider-box">
+                <div class="slider-top">
+                  <span>ขนาดตัวหนังสือ</span>
+                  <span id="lyricsFontValue">22px</span>
+                </div>
+                <input type="range" id="lyricsFontSlider" min="16" max="42" step="2" value="22" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lyrics-fallback" id="lyricsFallbackBox">
+            <div class="lyrics-fallback-title" id="lyricsFallbackTitle">ยังไม่ได้ซิงค์เนื้อร้อง (ร้องตามฟิวไปก่อน)</div>
+            <div class="queue-sub" id="lyricsFallbackDesc">
+              ระบบจะแสดงเนื้อเพลงเฉพาะเพลงที่ดึงเนื้อร้องได้อัตโนมัติและตรงกับเพลงที่กำลังเล่นอยู่เท่านั้น
+            </div>
+          </div>
+
+          <div class="lyrics-viewport" id="lyricsViewport" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: QUEUE -->
+      <section class="view-section" id="queueView">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📜 คิวเพลงในงาน (เรียงตามลำดับที่ขอก่อน)</div>
+            <span class="queue-sub" id="queueCountLabel">0 รายการ</span>
+          </div>
+          <div class="queue-list" id="publicQueueList">
+            <div class="empty-state">ยังไม่มีคิวเพลงที่อนุมัติ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VOTE (NO RESET BUTTON FOR PUBLIC USERS) -->
+      <section class="view-section" id="voteView">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div class="card-title">⭐ โหวตนักดนตรี (1–5 โน้ต)</div>
+          </div>
+          <p class="queue-sub">โหวตได้ 1 ครั้งต่อนักดนตรี 1 คนในงานนี้ กดเลือกคะแนน 1 ถึง 5 โน้ตได้เลย</p>
+        </div>
+        <div class="artist-grid" id="voteArtistGrid">
+          <div class="empty-state">ยังไม่มีรายชื่อนักดนตรีในงานนี้</div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CREATE EVENT / ADMIN -->
+      <section class="view-section" id="adminView">
+        <!-- Create Event Card (For Band / Organizer) -->
+        <div class="card no-print" id="setupView" style="display:none; margin-bottom:14px;">
+          <div class="card-header">
+            <div class="card-title">🆕 สร้างชื่องานและกำหนดรหัสผ่านทีมงาน</div>
+          </div>
+          <p class="queue-sub" style="margin-bottom:14px;">
+            สำหรับวงดนตรีหรือผู้จัดงาน สร้างชื่องาน รหัสงาน และรหัสผ่านทีมงานของตัวเอง ระบบจะสร้าง QR Code เฉพาะหน้าขอเพลงของงานนั้นให้ทันที
+          </p>
+          <div class="form-group">
+            <label class="form-label">ชื่องาน / ชื่อวง / กิจกรรม *</label>
+            <input type="text" id="setupEventName" placeholder="เช่น วันวิชาการ / งานแต่งคุณบี-คุณต้น / ร้านชิลล์ริมบึง" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสงาน (ภาษาอังกฤษ/ตัวเลข เช่น wedding-bt หรือ bar-chill) *</label>
+            <input type="text" id="setupEventId" placeholder="เช่น wedding-bt" />
+            <div class="field-hint" id="setupEventIdPreview">ลิงก์เฉพาะหน้าขอเพลงของงานจะถูกสร้างทันที</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่านทีมงาน / แอดมิน *</label>
+            <input type="password" id="setupAdminPin" placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)" />
+            <div class="field-hint" id="setupPinHint">รหัสผ่านต้องไม่ซ้ำกับรหัสผ่านของงานอื่นในระบบ</div>
+          </div>
+          <button class="btn btn-primary" id="saveInitialSetupBtn">สร้างงานและสร้าง QR Code ขอเพลง</button>
+        </div>
+
+        <!-- QR Code Poster Card -->
+        <div class="card" id="eventQrCard" style="display:none; margin-bottom:14px;">
+          <div class="card-header">
+            <div class="card-title">📱 QR Code เฉพาะหน้าขอเพลงของงานนี้</div>
+            <div class="btn-row no-print">
+              <button class="btn btn-sm btn-secondary" id="copyEventLinkBtn">📋 คัดลอกลิงก์</button>
+              <button class="btn btn-sm btn-success" id="printQrBtn">🖨️ พิมพ์ป้าย QR</button>
+            </div>
+          </div>
+          <div class="qr-box-wrap">
+            <span class="qr-poster-badge">สแกนเพื่อเข้าหน้าขอเพลงของงานนี้โดยตรง</span>
+            <div class="qr-poster-title" id="qrPosterTitle">งานของฉัน</div>
+            <div id="qrcodeContainer"></div>
+            <div class="qr-poster-sub" id="qrPosterUrl"></div>
+          </div>
+        </div>
+
+        <!-- Admin Login Card (Required when entering team panel for an existing event) -->
+        <div class="card no-print" id="adminLoginView" style="display:none; margin-bottom:14px;">
+          <div class="card-header">
+            <div class="card-title">🔐 โปรดใส่รหัสผ่านสำหรับทีมงาน / แอดมิน</div>
+          </div>
+          <p class="queue-sub" style="margin-bottom:12px;" id="loginTargetEventDesc">
+            กรุณากรอกรหัสผ่านของทีมงานเพื่อเข้าถึงแผงควบคุมของงานนี้
+          </p>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่านสำหรับทีมงาน</label>
+            <input type="password" id="adminPinInput" placeholder="กรอกรหัสผ่านแอดมินของงานนี้" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="adminLoginBtn">เข้าสู่ระบบทีมงาน</button>
+            <button type="button" class="btn btn-secondary" id="goCreateEventFromLoginBtn">🆕 สร้างงานใหม่</button>
+          </div>
+        </div>
+
+        <!-- Existing Events Directory (Always visible at bottom so multiple bands/venues can pick & enter PIN) -->
+        <div class="card no-print" id="existingEventsCard" style="margin-bottom:14px;">
+          <div class="card-header">
+            <div class="card-title">🎪 งานที่มีอยู่ทั้งหมดในระบบ</div>
+            <span class="queue-sub" id="existingEventsCount">0 งาน</span>
+          </div>
+          <p class="queue-sub" style="margin-bottom:10px;">
+            เลือกชื่องาน/วงของตนเองด้านล่างเพื่อสลับไปที่งานนั้นและกรอกรหัสผ่านทีมงานได้ทันที
+          </p>
+          <div class="existing-events-list" id="existingEventsList">
+            <div class="empty-state">กำลังโหลดรายชื่องาน...</div>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div class="no-print" id="adminDashboardView" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title">🎛️ แผงควบคุมทีมงาน</div>
+                <div class="queue-sub" id="adminCurrentEventLabel">งานปัจจุบัน</div>
+              </div>
+              <button class="btn btn-sm" id="adminLogoutBtn">ออกจากระบบ</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-warning btn-sm" id="openSummaryBtn">🏆 สรุปผลโหวต</button>
+              <button class="btn btn-secondary btn-sm" id="showCreateNewEventBtn">🆕 สร้างงานใหม่แยกต่างหาก</button>
+              <button class="btn btn-danger btn-sm" id="openResetEventBtn">🔄 ล้างข้อมูลและเริ่มงานใหม่</button>
+            </div>
+          </div>
+
+          <div class="admin-subtabs">
+            <button class="subtab-btn active" data-subtab="tabSongs">🎵 จัดการคิวเพลง</button>
+            <button class="subtab-btn" data-subtab="tabArtists">🎸 นักดนตรี & โหวต</button>
+            <button class="subtab-btn" data-subtab="tabRecs">✨ เพลงแนะนำ</button>
+          </div>
+
+          <!-- Subtab 1: Songs -->
+          <div class="stack-gap" id="tabSongs">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">▶️ สถานะการเล่นสด</div>
+                <button class="btn btn-sm btn-warning" id="finishCurrentSongBtn">⏹ จบเพลง</button>
+              </div>
+              <div id="adminNowPlayingBox" class="queue-sub">ไม่มีเพลงกำลังเล่น</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📥 รายชื่อเพลงที่คนขอเข้ามา (เรียงตามคิวที่ขอก่อนอยู่ด้านบน)</div>
+              </div>
+              <div class="queue-list" id="adminPendingList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📋 รายชื่อเพลงที่อนุมัติแล้วกำลังรอคิว</div>
+              </div>
+              <div class="queue-list" id="adminApprovedPlayList"></div>
+            </div>
+          </div>
+
+          <!-- Subtab 2: Artists & Vote Controls -->
+          <div class="stack-gap" id="tabArtists" style="display:none;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">➕ เพิ่มนักดนตรี</div>
+              </div>
+              <div class="form-group">
+                <input type="text" id="newArtistName" placeholder="ชื่อนักดนตรีหรือวงย่อย" />
+              </div>
+              <div class="form-group">
+                <input type="text" id="newArtistRole" placeholder="ตำแหน่ง / เครื่องดนตรี เช่น กีตาร์, ร้องนำ" />
+              </div>
+              <button class="btn btn-primary" id="addArtistBtn">เพิ่มนักดนตรี</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🛡️ การควบคุมสิทธิ์และคะแนนโหวต (เฉพาะทีมงาน)</div>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;">
+                <button class="btn btn-sm btn-secondary" id="clearLocalVoteBtn">ล้างสิทธิ์โหวตในเครื่องนี้</button>
+                <button class="btn btn-sm btn-danger" id="resetAllVotesBtn">รีเซ็ตคะแนนโหวตทั้งหมด</button>
+              </div>
+              <div class="queue-list" id="adminArtistList"></div>
+            </div>
+          </div>
+
+          <!-- Subtab 3: Recommended Songs -->
+          <div class="stack-gap" id="tabRecs" style="display:none;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">➕ เพิ่มเพลงแนะนำ</div>
+              </div>
+              <div class="form-group">
+                <input type="text" id="newRecSongInput" placeholder="ชื่อเพลง - ศิลปิน" />
+              </div>
+              <button class="btn btn-primary" id="addRecSongBtn">เพิ่มเพลงแนะนำ</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">รายการเพลงแนะนำทั้งหมด</div>
+              </div>
+              <div class="queue-list" id="adminRecList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="homeView">
+      <span class="nav-icon">🏠</span>
+      <span>ขอเพลง</span>
+    </button>
+    <button class="nav-btn" data-target="lyricsView">
+      <span class="nav-icon">🎤</span>
+      <span>เนื้อเพลง</span>
+    </button>
+    <button class="nav-btn" data-target="queueView">
+      <span class="nav-icon">📜</span>
+      <span>คิวเพลง</span>
+    </button>
+    <button class="nav-btn" data-target="voteView">
+      <span class="nav-icon">⭐</span>
+      <span>โหวต</span>
+    </button>
+    <button class="nav-btn" data-target="adminView">
+      <span class="nav-icon">🎛️</span>
+      <span>งาน/ทีมงาน</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      push,
+      update,
+      remove,
+      onValue,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://musiq-app-31-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawParamEvent = sanitizeEventId(urlParams.get("event") || "");
+    const rawParamView = (urlParams.get("view") || "").trim();
+    const isBandModeParam = (urlParams.get("mode") || "").trim() === "band";
+
+    let currentEventId = rawParamEvent || "";
+    let forceCreateNewEvent = isBandModeParam || !rawParamEvent;
+
+    const VOTE_STORAGE_KEY = () => `myVotedArtists_${currentEventId || "none"}`;
+    const ADMIN_AUTH_KEY = () => `musiqAdminAuthed_${currentEventId || "none"}`;
+
+    let state = {
+      allEventsMap: {},
+      allEventsPins: [],
+      config: null,
+      currentPlaying: { status: "waiting" },
+      songs: {},
+      artists: {},
+      recommendedSongs: {},
+      reactions: { fire: 0, clap: 0, heart: 0, guitar: 0 },
+      isAdminAuthed: false
+    };
+
+    let unsubList = [];
+
+    function sanitizeEventId(raw = "") {
+      return raw
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9ก-๙_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40);
+    }
+
+    function hasValidEvent() {
+      return Boolean(currentEventId && state.config && String(state.config.eventName || "").trim());
+    }
+
+    function eventPath(subPath = "") {
+      return subPath ? `events/${currentEventId}/${subPath}` : `events/${currentEventId}`;
+    }
+
+    // Specific URL pointing directly to the request page (homeView) of that event
+    function getEventRequestUrl(eid = currentEventId) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?event=${encodeURIComponent(eid)}&view=homeView`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        el.style.transition = "0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 2700);
+    }
+
+    function spawnFloatingEmoji(emoji, originEl) {
+      const rect = originEl ? originEl.getBoundingClientRect() : null;
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top : window.innerHeight * 0.6;
+      const span = document.createElement("span");
+      span.className = "floating-emoji";
+      span.textContent = emoji;
+      span.style.left = `${x}px`;
+      span.style.top = `${y}px`;
+      document.body.appendChild(span);
+      setTimeout(() => span.remove(), 980);
+    }
+
+    function normalizeText(str = "") {
+      return str.toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str = "") {
+      return String(str).replace(/"/g, "&quot;");
+    }
+
+    function validateNewPin(newPin, forbiddenPins = []) {
+      const clean = String(newPin || "").trim();
+      if (clean.length < 4) {
+        return { ok: false, msg: "รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร" };
+      }
+      if (forbiddenPins.includes(clean)) {
+        return { ok: false, msg: "รหัสผ่านซ้ำกับรหัสเดิมหรือรหัสของงานอื่น กรุณาตั้งรหัสใหม่" };
+      }
+      return { ok: true, msg: "รหัสผ่านใช้งานได้ ไม่ซ้ำกับรหัสเดิมหรือรหัสงานอื่น" };
+    }
+
+    function getVotedMap() {
+      try {
+        return JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY()) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function setVotedArtist(artistId, score) {
+      const map = getVotedMap();
+      map[artistId] = score;
+      localStorage.setItem(VOTE_STORAGE_KEY(), JSON.stringify(map));
+    }
+
+    function clearLocalVotes() {
+      localStorage.removeItem(VOTE_STORAGE_KEY());
+    }
+
+    function switchView(targetId) {
+      const validViews = ["homeView", "lyricsView", "queueView", "voteView", "adminView"];
+      const finalTarget = validViews.includes(targetId) ? targetId : "homeView";
+      document.querySelectorAll(".view-section").forEach(v => {
+        v.classList.toggle("active", v.id === finalTarget);
+      });
+      document.querySelectorAll(".nav-btn, .side-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === finalTarget);
+      });
+      if (finalTarget === "adminView") {
+        renderAdminGate();
+        renderQrPoster();
+        renderExistingEventsList();
+      }
+    }
+
+    document.querySelectorAll("[data-target]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.target));
+    });
+
+    // Initial landing view rules (Bug #1 & #2)
+    if (rawParamEvent) {
+      switchView(rawParamView || "homeView");
+    } else if (isBandModeParam) {
+      forceCreateNewEvent = true;
+      switchView("adminView");
+    } else {
+      switchView("homeView");
+    }
+
+    document.querySelectorAll(".subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sub = btn.dataset.subtab;
+        document.querySelectorAll(".subtab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        ["tabSongs", "tabArtists", "tabRecs"].forEach(id => {
+          document.getElementById(id).style.display = id === sub ? "flex" : "none";
+        });
+      });
+    });
+
+    // Listen to all events for existing events list & duplicate PIN check (Bug #3)
+    onValue(ref(db, "events"), snap => {
+      const map = {};
+      const pins = [];
+      if (snap.exists()) {
+        const all = snap.val();
+        Object.entries(all).forEach(([eid, ev]) => {
+          if (ev && ev.config && String(ev.config.eventName || "").trim()) {
+            map[eid] = ev.config;
+            if (ev.config.adminPin !== undefined && ev.config.adminPin !== null) {
+              pins.push(String(ev.config.adminPin).trim());
+            }
+          }
+        });
+      }
+      state.allEventsMap = map;
+      state.allEventsPins = pins.filter(Boolean);
+      renderExistingEventsList();
+    });
+
+    function renderExistingEventsList() {
+      const box = document.getElementById("existingEventsList");
+      const countEl = document.getElementById("existingEventsCount");
+      const entries = Object.entries(state.allEventsMap || {});
+      countEl.textContent = `${entries.length} งาน`;
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty-state">ยังไม่มีงานที่สร้างไว้ในระบบ</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      entries.forEach(([eid, cfg]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `event-pick-item ${eid === currentEventId ? "selected" : ""}`;
+        btn.innerHTML = `
+          <div>
+            <div class="queue-title">${escapeHtml(cfg.eventName)}</div>
+            <div class="queue-sub">รหัสงาน: ${escapeHtml(eid)}</div>
+          </div>
+          <span class="status-badge status-approved">${eid === currentEventId ? "กำลังเลือก" : "เลือกวง & ใส่รหัส"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          currentEventId = eid;
+          forceCreateNewEvent = false;
+          subscribeCurrentEvent();
+          switchView("adminView");
+          renderAdminGate();
+          renderQrPoster();
+          document.getElementById("adminPinInput").focus();
+          showToast(`เลือกงาน "${cfg.eventName}" แล้ว กรอกรหัสผ่านทีมงานได้เลย`, "info");
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function subscribeCurrentEvent() {
+      unsubList.forEach(fn => {
+        try { fn(); } catch {}
+      });
+      unsubList = [];
+
+      if (!currentEventId) {
+        state.config = null;
+        state.currentPlaying = { status: "waiting" };
+        state.songs = {};
+        state.artists = {};
+        state.recommendedSongs = {};
+        state.reactions = { fire: 0, clap: 0, heart: 0, guitar: 0 };
+        state.isAdminAuthed = false;
+        updateEventHeaderAndLocks();
+        renderNowPlaying();
+        renderPublicQueue();
+        renderVoteArtists();
+        renderAdminGate();
+        renderQrPoster();
+        syncLyricsWithCurrentSong();
+        return;
+      }
+
+      state.isAdminAuthed = sessionStorage.getItem(ADMIN_AUTH_KEY()) === "true";
+      document.getElementById("headerEventCode").textContent = currentEventId.toUpperCase();
+
+      const uConfig = onValue(ref(db, eventPath("config")), snap => {
+        state.config = snap.exists() ? snap.val() : null;
+        updateEventHeaderAndLocks();
+        renderAdminGate();
+        renderQrPoster();
+      });
+
+      const uNp = onValue(ref(db, eventPath("currentPlaying")), snap => {
+        state.currentPlaying = snap.exists() ? snap.val() : { status: "waiting" };
+        renderNowPlaying();
+        syncLyricsWithCurrentSong();
+      });
+
+      const uSongs = onValue(ref(db, eventPath("songs")), snap => {
+        state.songs = snap.exists() ? snap.val() : {};
+        checkDuplicateSong();
+        renderPublicQueue();
+        renderAdminSongs();
+      });
+
+      const uArtists = onValue(ref(db, eventPath("artists")), snap => {
+        state.artists = snap.exists() ? snap.val() : {};
+        renderVoteArtists();
+        renderAdminArtists();
+        if (document.getElementById("summaryModal").classList.contains("show")) {
+          renderSummaryLeaderboard();
+        }
+      });
+
+      const uRecs = onValue(ref(db, eventPath("recommendedSongs")), snap => {
+        state.recommendedSongs = snap.exists() ? snap.val() : {};
+        renderRecommendedSongs();
+        renderAdminRecs();
+      });
+
+      const uRx = onValue(ref(db, eventPath("reactions")), snap => {
+        const val = snap.exists() ? snap.val() : {};
+        state.reactions = {
+          fire: Number(val.fire || 0),
+          clap: Number(val.clap || 0),
+          heart: Number(val.heart || 0),
+          guitar: Number(val.guitar || 0)
+        };
+        document.getElementById("rx-fire").textContent = state.reactions.fire;
+        document.getElementById("rx-clap").textContent = state.reactions.clap;
+        document.getElementById("rx-heart").textContent = state.reactions.heart;
+        document.getElementById("rx-guitar").textContent = state.reactions.guitar;
+      });
+
+      unsubList.push(uConfig, uNp, uSongs, uArtists, uRecs, uRx);
+    }
+
+    // Bug #6: Guard when event name / info is missing
+    function updateEventHeaderAndLocks() {
+      const nameEl = document.getElementById("headerEventName");
+      const sideLabel = document.getElementById("sidebarEventLabel");
+      const banner = document.getElementById("missingEventBanner");
+
+      if (hasValidEvent()) {
+        const label = String(state.config.eventName).trim();
+        nameEl.textContent = label;
+        nameEl.classList.remove("missing-event");
+        sideLabel.textContent = `งาน: ${label}`;
+        document.getElementById("adminCurrentEventLabel").textContent = `งาน: ${label} [${currentEventId}]`;
+        document.getElementById("summaryEventName").textContent = `งาน: ${label}`;
+        document.getElementById("loginTargetEventDesc").textContent = `งาน: ${label} (${currentEventId}) — กรุณาใส่รหัสผ่านสำหรับทีมงาน`;
+        banner.style.display = "none";
+      } else {
+        nameEl.textContent = "ยังไม่ได้ระบุงาน";
+        nameEl.classList.add("missing-event");
+        sideLabel.textContent = "โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน";
+        document.getElementById("headerEventCode").textContent = "NO-EVENT";
+        banner.style.display = "flex";
+      }
+    }
+
+    subscribeCurrentEvent();
+
+    // QR Poster Render (specific to event request page - Bug #4)
+    function renderQrPoster() {
+      const qrCard = document.getElementById("eventQrCard");
+      const container = document.getElementById("qrcodeContainer");
+      const titleEl = document.getElementById("qrPosterTitle");
+      const urlEl = document.getElementById("qrPosterUrl");
+
+      if (!hasValidEvent()) {
+        qrCard.style.display = "none";
+        return;
+      }
+
+      qrCard.style.display = "block";
+      const shareUrl = getEventRequestUrl(currentEventId);
+      titleEl.textContent = state.config.eventName;
+      urlEl.textContent = shareUrl;
+      container.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: shareUrl,
+          width: 176,
+          height: 176,
+          colorDark: "#090b10",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    document.getElementById("copyEventLinkBtn").addEventListener("click", async () => {
+      if (!hasValidEvent()) return;
+      const shareUrl = getEventRequestUrl(currentEventId);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("คัดลอกลิงก์หน้าขอเพลงของงานนี้แล้ว", "success");
+      } catch {
+        showToast(shareUrl, "info");
+      }
+    });
+
+    document.getElementById("printQrBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("setupEventId").addEventListener("input", e => {
+      const clean = sanitizeEventId(e.target.value);
+      document.getElementById("setupEventIdPreview").textContent = clean
+        ? `ลิงก์หน้าขอเพลงของงาน: ${getEventRequestUrl(clean)}`
+        : "กรอกรหัสงานเป็นภาษาอังกฤษหรือตัวเลข";
+    });
+
+    document.getElementById("setupAdminPin").addEventListener("input", e => {
+      const res = validateNewPin(e.target.value, state.allEventsPins);
+      const hint = document.getElementById("setupPinHint");
+      hint.textContent = res.msg;
+      hint.className = `field-hint ${res.ok ? "ok" : "warn"}`;
+    });
+
+    document.getElementById("newAdminPinInput").addEventListener("input", e => {
+      const currentPin = String(state.config?.adminPin || "").trim();
+      const forbidden = [...state.allEventsPins, currentPin].filter(Boolean);
+      const res = validateNewPin(e.target.value, forbidden);
+      const hint = document.getElementById("newPinCheckHint");
+      hint.textContent = res.msg;
+      hint.className = `field-hint ${res.ok ? "ok" : "warn"}`;
+    });
+
+    document.getElementById("saveInitialSetupBtn").addEventListener("click", async () => {
+      const eventName = document.getElementById("setupEventName").value.trim();
+      const cleanId = sanitizeEventId(document.getElementById("setupEventId").value);
+      const pin = document.getElementById("setupAdminPin").value.trim();
+
+      if (!eventName) {
+        showToast("กรุณากรอกชื่องานก่อน", "warn");
+        return;
+      }
+      if (!cleanId) {
+        showToast("กรุณากรอกรหัสงานให้ถูกต้อง", "warn");
+        return;
+      }
+
+      const pinCheck = validateNewPin(pin, state.allEventsPins);
+      if (!pinCheck.ok) {
+        showToast(pinCheck.msg, "warn");
+        return;
+      }
+
+      const existingSnap = await get(ref(db, `events/${cleanId}/config`));
+      if (existingSnap.exists() && String(existingSnap.val()?.eventName || "").trim()) {
+        showToast("รหัสงานนี้ถูกใช้งานอยู่แล้ว กรุณาตั้งรหัสงานใหม่", "warn");
+        return;
+      }
+
+      currentEventId = cleanId;
+      forceCreateNewEvent = false;
+      await set(ref(db, eventPath("config")), {
+        eventName,
+        adminPin: pin,
+        createdAt: Date.now()
+      });
+      await set(ref(db, eventPath("currentPlaying")), { status: "waiting" });
+      await set(ref(db, eventPath("reactions")), { fire: 0, clap: 0, heart: 0, guitar: 0 });
+
+      sessionStorage.setItem(ADMIN_AUTH_KEY(), "true");
+      state.isAdminAuthed = true;
+      document.getElementById("setupEventName").value = "";
+      document.getElementById("setupEventId").value = "";
+      document.getElementById("setupAdminPin").value = "";
+      subscribeCurrentEvent();
+      renderAdminGate();
+      renderQrPoster();
+      showToast(`สร้างงาน "${eventName}" และ QR Code หน้าขอเพลงเรียบร้อย`, "success");
+    });
+
+    // Now Playing
+    function renderNowPlaying() {
+      const np = state.currentPlaying || { status: "waiting" };
+      const badge = document.getElementById("npBadge");
+      const eq = document.getElementById("npEqualizer");
+      const titleEl = document.getElementById("npTitle");
+      const metaEl = document.getElementById("npMeta");
+      const noteEl = document.getElementById("npNote");
+      const adminBox = document.getElementById("adminNowPlayingBox");
+
+      if (hasValidEvent() && np.status === "playing" && np.title) {
+        badge.textContent = "NOW PLAYING";
+        badge.classList.remove("standby");
+        eq.classList.add("active");
+        titleEl.textContent = np.title;
+        metaEl.textContent = `ผู้ขอ: ${np.requester || "ไม่ระบุชื่อ"}`;
+        if (np.note) {
+          noteEl.textContent = `💬 "${np.note}"`;
+          noteEl.style.display = "inline-block";
+        } else {
+          noteEl.style.display = "none";
+        }
+        adminBox.innerHTML = `<strong>กำลังเล่น:</strong> ${escapeHtml(np.title)} <span style="color:var(--text-secondary)">(ผู้ขอ: ${escapeHtml(np.requester || "-")})</span>`;
+      } else {
+        badge.textContent = "STANDBY";
+        badge.classList.add("standby");
+        eq.classList.remove("active");
+        titleEl.textContent = "รอเพลงถัดไป...";
+        metaEl.textContent = hasValidEvent() ? "ส่งคำขอเพลงหรือกดรีแอคชันให้วงได้เลย" : "โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน";
+        noteEl.style.display = "none";
+        adminBox.textContent = "ไม่มีเพลงกำลังเล่นอยู่ในขณะนี้";
+      }
+    }
+
+    // Reactions
+    const emojiToKey = { "🔥": "fire", "👏": "clap", "❤️": "heart", "🎸": "guitar" };
+    document.querySelectorAll(".reaction-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!hasValidEvent()) {
+          showToast("โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน", "warn");
+          return;
+        }
+        const emoji = btn.dataset.emoji;
+        const key = emojiToKey[emoji];
+        if (!key) return;
+        btn.classList.remove("popped");
+        void btn.offsetWidth;
+        btn.classList.add("popped");
+        spawnFloatingEmoji(emoji, btn);
+        await runTransaction(ref(db, eventPath(`reactions/${key}`)), curr => (Number(curr) || 0) + 1);
+      });
+    });
+
+    // Duplicate Song Check
+    function findActiveDuplicate(rawTitle) {
+      const target = normalizeText(rawTitle);
+      if (!target) return null;
+      const entries = Object.entries(state.songs || {});
+      for (const [id, song] of entries) {
+        if (!song || !song.title) continue;
+        if (["pending", "approved", "playing"].includes(song.status) && normalizeText(song.title) === target) {
+          return { id, ...song };
+        }
+      }
+      return null;
+    }
+
+    function checkDuplicateSong() {
+      const inputVal = document.getElementById("songTitleInput").value;
+      const alertBox = document.getElementById("duplicateAlert");
+      const alertText = document.getElementById("duplicateAlertText");
+      const dup = findActiveDuplicate(inputVal);
+
+      if (dup) {
+        const statusLabel = {
+          pending: "รอทีมงานตรวจสอบ",
+          approved: "อยู่ในคิวรอเล่น",
+          playing: "กำลังเล่นอยู่"
+        }[dup.status] || dup.status;
+        alertText.textContent = `เพลง "${dup.title}" มีอยู่ในระบบของงานนี้แล้ว (${statusLabel})`;
+        alertBox.classList.add("show");
+        return dup;
+      } else {
+        alertBox.classList.remove("show");
+        return null;
+      }
+    }
+
+    // Bug #6: If no valid event info exists, typing or submitting alerts "โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน"
+    let warnedMissingOnType = false;
+    document.getElementById("songTitleInput").addEventListener("input", () => {
+      if (!hasValidEvent()) {
+        if (!warnedMissingOnType) {
+          showToast("โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน", "warn");
+          warnedMissingOnType = true;
+          setTimeout(() => { warnedMissingOnType = false; }, 2200);
+        }
+        return;
+      }
+      checkDuplicateSong();
+    });
+
+    document.getElementById("requestSongForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!hasValidEvent()) {
+        showToast("โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน", "warn");
+        return;
+      }
+
+      const titleInput = document.getElementById("songTitleInput");
+      const requesterInput = document.getElementById("requesterInput");
+      const noteInput = document.getElementById("noteInput");
+
+      const title = titleInput.value.trim();
+      if (!title) {
+        showToast("กรุณากรอกชื่อเพลงก่อนส่ง", "warn");
+        return;
+      }
+      if (findActiveDuplicate(title)) {
+        showToast("เพลงนี้ถูกขอไว้แล้วในคิวงานนี้", "warn");
+        return;
+      }
+
+      const btn = document.getElementById("submitSongBtn");
+      btn.disabled = true;
+      try {
+        await push(ref(db, eventPath("songs")), {
+          title,
+          requester: requesterInput.value.trim() || "ผู้ชมในงาน",
+          note: noteInput.value.trim(),
+          status: "pending",
+          timestamp: Date.now()
+        });
+        titleInput.value = "";
+        noteInput.value = "";
+        checkDuplicateSong();
+        showToast("ส่งคำขอเพลงเรียบร้อยแล้ว 🎉", "success");
+      } catch {
+        showToast("ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("randomRecBtn").addEventListener("click", () => {
+      if (!hasValidEvent()) {
+        showToast("โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน", "warn");
+        return;
+      }
+      const list = Object.values(state.recommendedSongs || {}).map(x => x.title).filter(Boolean);
+      if (!list.length) {
+        showToast("ยังไม่มีเพลงแนะนำให้สุ่ม", "warn");
+        return;
+      }
+      const pick = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("songTitleInput").value = pick;
+      checkDuplicateSong();
+      showToast(`สุ่มได้: ${pick}`, "info");
+    });
+
+    function renderRecommendedSongs() {
+      const wrap = document.getElementById("recommendedList");
+      if (!hasValidEvent()) {
+        wrap.innerHTML = `<div class="empty-state">โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน</div>`;
+        return;
+      }
+      const entries = Object.values(state.recommendedSongs || {});
+      if (!entries.length) {
+        wrap.innerHTML = `<div class="empty-state">ยังไม่มีเพลงแนะนำในงานนี้</div>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      entries.forEach(item => {
+        if (!item?.title) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "rec-chip";
+        b.textContent = item.title;
+        b.addEventListener("click", () => {
+          document.getElementById("songTitleInput").value = item.title;
+          checkDuplicateSong();
+          showToast(`เลือกเพลง: ${item.title}`, "info");
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    let searchTimer = null;
+    document.getElementById("itunesSearchInput").addEventListener("input", e => {
+      const q = e.target.value.trim();
+      clearTimeout(searchTimer);
+      const resultBox = document.getElementById("itunesResults");
+      if (!q) {
+        resultBox.innerHTML = "";
+        return;
+      }
+      searchTimer = setTimeout(async () => {
+        resultBox.innerHTML = `<div class="empty-state">กำลังค้นหา...</div>`;
+        try {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=th&media=music&limit=6`;
+          const res = await fetch(url);
+          const data = await res.json();
+          const tracks = data.results || [];
+          if (!tracks.length) {
+            resultBox.innerHTML = `<div class="empty-state">ไม่พบเพลงที่ค้นหา</div>`;
+            return;
+          }
+          resultBox.innerHTML = "";
+          tracks.forEach(t => {
+            const label = `${t.trackName} - ${t.artistName}`;
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "track-item";
+            row.innerHTML = `
+              <img class="track-art" src="${escapeAttr(t.artworkUrl60 || "")}" alt="" />
+              <div class="track-info">
+                <div class="track-name">${escapeHtml(t.trackName)}</div>
+                <div class="track-artist">${escapeHtml(t.artistName)}</div>
+              </div>
+            `;
+            row.addEventListener("click", () => {
+              if (!hasValidEvent()) {
+                showToast("โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน", "warn");
+                return;
+              }
+              document.getElementById("songTitleInput").value = label;
+              checkDuplicateSong();
+              showToast("เลือกเพลงจาก iTunes แล้ว", "info");
+            });
+            resultBox.appendChild(row);
+          });
+        } catch {
+          resultBox.innerHTML = `<div class="empty-state">ค้นหาไม่สำเร็จในขณะนี้</div>`;
+        }
+      }, 320);
+    });
+
+    // Public Queue sorted by timestamp (order requested)
+    function renderPublicQueue() {
+      const box = document.getElementById("publicQueueList");
+      const countEl = document.getElementById("queueCountLabel");
+      if (!hasValidEvent()) {
+        countEl.textContent = "0 รายการ";
+        box.innerHTML = `<div class="empty-state">โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน</div>`;
+        return;
+      }
+
+      const items = Object.entries(state.songs || {})
+        .map(([id, s]) => ({ id, ...s }))
+        .filter(s => s.status === "approved" || s.status === "playing")
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      countEl.textContent = `${items.length} รายการ`;
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-state">ยังไม่มีคิวเพลงที่อนุมัติ</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map((item, idx) => {
+        const isPlaying = item.status === "playing";
+        const badgeClass = isPlaying ? "status-playing" : "status-approved";
+        const badgeText = isPlaying ? "กำลังเล่น" : `อยู่ในคิว #${idx + 1}`;
+        return `
+          <div class="queue-item">
+            <div class="queue-main">
+              <div class="queue-title">${escapeHtml(item.title)}</div>
+              <div class="queue-sub">ผู้ขอ: ${escapeHtml(item.requester || "ไม่ระบุชื่อ")}${item.note ? ` • "${escapeHtml(item.note)}"` : ""}</div>
+            </div>
+            <span class="status-badge ${badgeClass}">${badgeText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVoteArtists() {
+      const grid = document.getElementById("voteArtistGrid");
+      if (!hasValidEvent()) {
+        grid.innerHTML = `<div class="empty-state">โปรดสแกนหรือเข้าลิงก์ขอเพลงของงาน</div>`;
+        return;
+      }
+      const entries = Object.entries(state.artists || {});
+      if (!entries.length) {
+        grid.innerHTML = `<div class="empty-state">ยังไม่มีรายชื่อนักดนตรีในงานนี้</div>`;
+        return;
+      }
+      const votedMap = getVotedMap();
+      grid.innerHTML = "";
+
+      entries.forEach(([id, artist]) => {
+        const card = document.createElement("div");
+        card.className = "artist-card";
+        const votes = Number(artist.votes || 0);
+        const alreadyScore = votedMap[id];
+
+        card.innerHTML = `
+          <div class="artist-top">
+            <div>
+              <div class="artist-name">${escapeHtml(artist.name || "นักดนตรี")}</div>
+              <div class="artist-role">${escapeHtml(artist.role || "")}</div>
+            </div>
+            <div class="score-pill">🎵 ${votes} โน้ต</div>
+          </div>
+          <div class="vote-action-slot"></div>
+        `;
+
+        const slot = card.querySelector(".vote-action-slot");
+        if (alreadyScore !== undefined) {
+          slot.innerHTML = `<div class="voted-lock"><span>⭐ โหวตแล้ว (${alreadyScore} โน้ต)</span><span>ล็อกสิทธิ์แล้ว</span></div>`;
+        } else {
+          const row = document.createElement("div");
+          row.className = "note-buttons";
+          for (let n = 1; n <= 5; n++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "note-btn";
+            b.textContent = `${n}🎵`;
+            b.addEventListener("click", async () => {
+              if (getVotedMap()[id] !== undefined) {
+                showToast("คุณโหวตนักดนตรีคนนี้ไปแล้ว", "warn");
+                return;
+              }
+              b.classList.add("selected-burst");
+              try {
+                await runTransaction(ref(db, eventPath(`artists/${id}/votes`)), curr => (Number(curr) || 0) + n);
+                setVotedArtist(id, n);
+                showToast(`โหวต ${artist.name} ${n} โน้ตแล้ว ⭐`, "success");
+                renderVoteArtists();
+              } catch {
+                showToast("โหวตไม่สำเร็จ ลองใหม่อีกครั้ง", "error");
+              }
+            });
+            row.appendChild(b);
+          }
+          slot.appendChild(row);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Bug #1 & #5: Admin Gate & Auth
+    function renderAdminGate() {
+      const setupView = document.getElementById("setupView");
+      const loginView = document.getElementById("adminLoginView");
+      const dashView = document.getElementById("adminDashboardView");
+
+      const eventExists = hasValidEvent();
+
+      if (!eventExists || forceCreateNewEvent) {
+        setupView.style.display = "block";
+        loginView.style.display = "none";
+        dashView.style.display = "none";
+        return;
+      }
+
+      setupView.style.display = "none";
+      if (state.isAdminAuthed) {
+        loginView.style.display = "none";
+        dashView.style.display = "block";
+      } else {
+        loginView.style.display = "block";
+        dashView.style.display = "none";
+      }
+    }
+
+    document.getElementById("goCreateEventFromLoginBtn").addEventListener("click", () => {
+      forceCreateNewEvent = true;
+      renderAdminGate();
+    });
+
+    document.getElementById("adminLoginBtn").addEventListener("click", () => {
+      const entered = String(document.getElementById("adminPinInput").value || "").trim();
+      const expected = String(state.config?.adminPin || "").trim();
+      if (!entered) {
+        showToast("โปรดใส่รหัสผ่านสำหรับทีมงาน", "warn");
+        return;
+      }
+      if (entered === expected) {
+        state.isAdminAuthed = true;
+        sessionStorage.setItem(ADMIN_AUTH_KEY(), "true");
+        document.getElementById("adminPinInput").value = "";
+        renderAdminGate();
+        showToast("เข้าสู่ระบบทีมงานสำเร็จ", "success");
+      } else {
+        showToast("รหัสผ่านสำหรับทีมงานไม่ถูกต้อง", "error");
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      state.isAdminAuthed = false;
+      sessionStorage.removeItem(ADMIN_AUTH_KEY());
+      renderAdminGate();
+      showToast("ออกจากระบบทีมงานแล้ว", "info");
+    });
+
+    document.getElementById("showCreateNewEventBtn").addEventListener("click", () => {
+      forceCreateNewEvent = true;
+      renderAdminGate();
+    });
+
+    // Bug #7 & #8:
+    // - Pending sorted by request timestamp (earliest first)
+    // - Approved list ordered: กำลังเล่น -> เริ่มเล่น (only next in queue!) -> อยู่ในคิว, all sorted by request timestamp
+    function renderAdminSongs() {
+      const pendingBox = document.getElementById("adminPendingList");
+      const queueBox = document.getElementById("adminApprovedPlayList");
+      const entries = Object.entries(state.songs || {}).map(([id, s]) => ({ id, ...s }));
+
+      const pending = entries
+        .filter(s => s.status === "pending")
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      pendingBox.innerHTML = pending.length ? "" : `<div class="empty-state">ไม่มีคำขอเพลงที่รอตรวจสอบ</div>`;
+      pending.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML = `
+          <div class="queue-main">
+            <div class="queue-title">#${idx + 1} • ${escapeHtml(item.title)}</div>
+            <div class="queue-sub">ผู้ขอ: ${escapeHtml(item.requester || "-")}${item.note ? ` • "${escapeHtml(item.note)}"` : ""}</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-success act-approve">อนุมัติ</button>
+            <button class="btn btn-sm btn-danger act-reject">ปฏิเสธ</button>
+          </div>
+        `;
+        row.querySelector(".act-approve").addEventListener("click", async () => {
+          await update(ref(db, eventPath(`songs/${item.id}`)), { status: "approved" });
+          showToast(`อนุมัติ "${item.title}" เรียงตามคิวที่ขอเข้ามาแล้ว`, "success");
+        });
+        row.querySelector(".act-reject").addEventListener("click", () => {
+          remove(ref(db, eventPath(`songs/${item.id}`)));
+        });
+        pendingBox.appendChild(row);
+      });
+
+      const playingItems = entries
+        .filter(s => s.status === "playing")
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      const approvedQueue = entries
+        .filter(s => s.status === "approved")
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      const orderedQueue = [
+        ...playingItems.map(x => ({ ...x, queueRole: "playing" })),
+        ...approvedQueue.map((x, idx) => ({ ...x, queueRole: idx === 0 ? "next" : "waiting" }))
+      ];
+
+      queueBox.innerHTML = orderedQueue.length ? "" : `<div class="empty-state">ยังไม่มีรายชื่อเพลงที่อนุมัติแล้วกำลังรอคิว</div>`;
+      orderedQueue.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+
+        let actionOrBadgeHtml = "";
+        if (item.queueRole === "playing") {
+          actionOrBadgeHtml = `<span class="status-badge status-playing">กำลังเล่น</span>`;
+        } else if (item.queueRole === "next") {
+          actionOrBadgeHtml = `<button class="btn btn-sm btn-primary act-play">เริ่มเล่น</button>`;
+        } else {
+          actionOrBadgeHtml = `<span class="status-badge status-waiting">อยู่ในคิว</span>`;
+        }
+
+        row.innerHTML = `
+          <div class="queue-main">
+            <div class="queue-title">${escapeHtml(item.title)}</div>
+            <div class="queue-sub">ผู้ขอ: ${escapeHtml(item.requester || "-")}</div>
+          </div>
+          <div class="btn-row">
+            ${actionOrBadgeHtml}
+            <button class="btn btn-sm btn-danger act-del">ลบ</button>
+          </div>
+        `;
+
+        const playBtn = row.querySelector(".act-play");
+        if (playBtn) {
+          playBtn.addEventListener("click", async () => {
+            const now = Date.now();
+            const updates = {};
+            Object.entries(state.songs || {}).forEach(([sid, s]) => {
+              if (s.status === "playing") {
+                updates[eventPath(`songs/${sid}/status`)] = "finished";
+                updates[eventPath(`songs/${sid}/finishedAt`)] = now;
+              }
+            });
+            updates[eventPath(`songs/${item.id}/status`)] = "playing";
+            updates[eventPath(`songs/${item.id}/playedAt`)] = now;
+            updates[eventPath("currentPlaying")] = {
+              status: "playing",
+              title: item.title,
+              requester: item.requester || "",
+              note: item.note || "",
+              updatedAt: now
+            };
+            await update(ref(db), updates);
+            showToast(`เริ่มเล่น: ${item.title}`, "success");
+          });
+        }
+
+        row.querySelector(".act-del").addEventListener("click", () => {
+          remove(ref(db, eventPath(`songs/${item.id}`)));
+        });
+
+        queueBox.appendChild(row);
+      });
+    }
+
+    document.getElementById("finishCurrentSongBtn").addEventListener("click", async () => {
+      const now = Date.now();
+      const updates = {};
+      Object.entries(state.songs || {}).forEach(([sid, s]) => {
+        if (s.status === "playing") {
+          updates[eventPath(`songs/${sid}/status`)] = "finished";
+          updates[eventPath(`songs/${sid}/finishedAt`)] = now;
+        }
+      });
+      updates[eventPath("currentPlaying")] = { status: "waiting", updatedAt: now };
+      await update(ref(db), updates);
+      showToast("จบเพลงและย้ายออกจากรายการกำลังเล่นแล้ว", "info");
+    });
+
+    // Admin Artists & Vote Reset Controls
+    document.getElementById("addArtistBtn").addEventListener("click", async () => {
+      const nameInput = document.getElementById("newArtistName");
+      const roleInput = document.getElementById("newArtistRole");
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast("กรุณากรอกชื่อนักดนตรี", "warn");
+        return;
+      }
+      await push(ref(db, eventPath("artists")), {
+        name,
+        role: roleInput.value.trim() || "นักดนตรี",
+        votes: 0
+      });
+      nameInput.value = "";
+      roleInput.value = "";
+      showToast("เพิ่มนักดนตรีแล้ว", "success");
+    });
+
+    document.getElementById("clearLocalVoteBtn").addEventListener("click", () => {
+      clearLocalVotes();
+      renderVoteArtists();
+      showToast("ล้างสิทธิ์โหวตในเครื่องนี้สำหรับงานนี้แล้ว", "success");
+    });
+
+    document.getElementById("resetAllVotesBtn").addEventListener("click", async () => {
+      const entries = Object.keys(state.artists || {});
+      if (!entries.length) {
+        showToast("ยังไม่มีรายชื่อนักดนตรี", "warn");
+        return;
+      }
+      const updates = {};
+      entries.forEach(id => {
+        updates[eventPath(`artists/${id}/votes`)] = 0;
+      });
+      await update(ref(db), updates);
+      clearLocalVotes();
+      renderVoteArtists();
+      showToast("รีเซ็ตคะแนนโหวตทั้งหมดของงานนี้แล้ว", "success");
+    });
+
+    function renderAdminArtists() {
+      const box = document.getElementById("adminArtistList");
+      const entries = Object.entries(state.artists || {});
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty-state">ยังไม่มีรายชื่อนักดนตรี</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      entries.forEach(([id, artist]) => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML = `
+          <div class="queue-main">
+            <div class="queue-title">${escapeHtml(artist.name)}</div>
+            <div class="queue-sub">${escapeHtml(artist.role || "")} • คะแนน: ${Number(artist.votes || 0)} โน้ต</div>
+          </div>
+          <button class="btn btn-sm btn-danger act-del-artist">ลบ</button>
+        `;
+        row.querySelector(".act-del-artist").addEventListener("click", () => {
+          remove(ref(db, eventPath(`artists/${id}`)));
+        });
+        box.appendChild(row);
+      });
+    }
+
+    // Admin Recommended Songs
+    document.getElementById("addRecSongBtn").addEventListener("click", async () => {
+      const input = document.getElementById("newRecSongInput");
+      const title = input.value.trim();
+      if (!title) {
+        showToast("กรุณากรอกชื่อเพลงแนะนำ", "warn");
+        return;
+      }
+      await push(ref(db, eventPath("recommendedSongs")), { title });
+      input.value = "";
+      showToast("เพิ่มเพลงแนะนำแล้ว", "success");
+    });
+
+    function renderAdminRecs() {
+      const box = document.getElementById("adminRecList");
+      const entries = Object.entries(state.recommendedSongs || {});
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty-state">ยังไม่มีเพลงแนะนำ</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      entries.forEach(([id, item]) => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML = `
+          <div class="queue-main"><div class="queue-title">${escapeHtml(item.title)}</div></div>
+          <button class="btn btn-sm btn-danger act-del-rec">ลบ</button>
+        `;
+        row.querySelector(".act-del-rec").addEventListener("click", () => {
+          remove(ref(db, eventPath(`recommendedSongs/${id}`)));
+        });
+        box.appendChild(row);
+      });
+    }
+
+    // Vote Summary Leaderboard
+    function renderSummaryLeaderboard() {
+      const listEl = document.getElementById("summaryList");
+      const sorted = Object.entries(state.artists || {})
+        .map(([id, a]) => ({ id, name: a.name || "นักดนตรี", role: a.role || "", votes: Number(a.votes || 0) }))
+        .sort((a, b) => b.votes - a.votes);
+
+      if (!sorted.length) {
+        listEl.innerHTML = `<div class="empty-state">ยังไม่มีคะแนนโหวตในงานนี้</div>`;
+        return;
+      }
+
+      const maxVotes = Math.max(...sorted.map(x => x.votes), 1);
+      const medals = ["🥇", "🥈", "🥉"];
+
+      listEl.innerHTML = sorted.map((item, idx) => {
+        const pct = Math.round((item.votes / maxVotes) * 100);
+        const rankLabel = medals[idx] || `#${idx + 1}`;
+        return `
+          <div class="rank-row ${idx === 0 ? "top-1" : ""}">
+            <div class="rank-badge">${rankLabel}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div class="queue-title">${escapeHtml(item.name)}</div>
+                <div class="score-pill">${item.votes} โน้ต</div>
+              </div>
+              <div class="queue-sub">${escapeHtml(item.role)}</div>
+              <div class="rank-bar-wrap">
+                <div class="rank-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("openSummaryBtn").addEventListener("click", () => {
+      renderSummaryLeaderboard();
+      document.getElementById("summaryModal").classList.add("show");
+    });
+
+    document.getElementById("closeSummaryBtn").addEventListener("click", () => {
+      document.getElementById("summaryModal").classList.remove("show");
+    });
+
+    // Reset & Start New Event Modal
+    document.getElementById("openResetEventBtn").addEventListener("click", () => {
+      document.getElementById("currentPinConfirm").value = "";
+      document.getElementById("newEventNameInput").value = "";
+      document.getElementById("newEventIdInput").value = "";
+      document.getElementById("newAdminPinInput").value = "";
+      document.getElementById("newPinCheckHint").textContent = "";
+      document.getElementById("resetEventModal").classList.add("show");
+    });
+
+    document.getElementById("closeResetModalBtn").addEventListener("click", () => {
+      document.getElementById("resetEventModal").classList.remove("show");
+    });
+
+    document.getElementById("confirmResetEventBtn").addEventListener("click", async () => {
+      const currentPinInput = String(document.getElementById("currentPinConfirm").value || "").trim();
+      const newEventName = document.getElementById("newEventNameInput").value.trim();
+      const nextEventId = sanitizeEventId(document.getElementById("newEventIdInput").value) || currentEventId;
+      const newPin = String(document.getElementById("newAdminPinInput").value || "").trim();
+
+      const expectedCurrentPin = String(state.config?.adminPin || "").trim();
+      if (currentPinInput !== expectedCurrentPin) {
+        showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง ยกเลิกการล้างข้อมูล", "error");
+        return;
+      }
+      if (!newEventName) {
+        showToast("กรุณากรอกชื่องานใหม่", "warn");
+        return;
+      }
+
+      const forbidden = [...state.allEventsPins, expectedCurrentPin].filter(Boolean);
+      const pinCheck = validateNewPin(newPin, forbidden);
+      if (!pinCheck.ok) {
+        showToast(pinCheck.msg, "warn");
+        return;
+      }
+
+      await remove(ref(db, eventPath()));
+      clearLocalVotes();
+      sessionStorage.removeItem(ADMIN_AUTH_KEY());
+
+      currentEventId = nextEventId;
+      forceCreateNewEvent = false;
+      await set(ref(db, eventPath("config")), {
+        eventName: newEventName,
+        adminPin: newPin,
+        updatedAt: Date.now()
+      });
+      await set(ref(db, eventPath("currentPlaying")), { status: "waiting" });
+      await set(ref(db, eventPath("reactions")), { fire: 0, clap: 0, heart: 0, guitar: 0 });
+
+      sessionStorage.setItem(ADMIN_AUTH_KEY(), "true");
+      state.isAdminAuthed = true;
+      document.getElementById("resetEventModal").classList.remove("show");
+      subscribeCurrentEvent();
+      renderQrPoster();
+      showToast(`ล้างข้อมูลเก่าและเริ่มงาน "${newEventName}" เรียบร้อย`, "success");
+    });
+
+    // =========================================================================
+    // LYRICS TELEPROMPTER MODULE (Auto-fetch only, fallback when unavailable)
+    // =========================================================================
+    const lyricsState = {
+      activeSongKey: "",
+      hasLyrics: false,
+      lines: [],
+      isScrolling: false,
+      speedMultiplier: 1.0,
+      fontSize: 22,
+      rafId: null,
+      lastFrameTime: 0,
+      subScrollCarry: 0,
+      fetchSeq: 0
+    };
+
+    const viewportEl = document.getElementById("lyricsViewport");
+    const fallbackBoxEl = document.getElementById("lyricsFallbackBox");
+    const fallbackTitleEl = document.getElementById("lyricsFallbackTitle");
+    const fallbackDescEl = document.getElementById("lyricsFallbackDesc");
+    const lyricsSubtitleEl = document.getElementById("lyricsSongSubtitle");
+    const lyricsBadgeEl = document.getElementById("lyricsSyncBadge");
+    const togglePlayBtn = document.getElementById("lyricsTogglePlayBtn");
+    const restartBtn = document.getElementById("lyricsRestartBtn");
+    const jumpSectionBtn = document.getElementById("lyricsJumpSectionBtn");
+    const speedSlider = document.getElementById("lyricsSpeedSlider");
+    const fontSlider = document.getElementById("lyricsFontSlider");
+    const speedValEl = document.getElementById("lyricsSpeedValue");
+    const fontValEl = document.getElementById("lyricsFontValue");
+
+    function stopLyricsScroll() {
+      lyricsState.isScrolling = false;
+      if (lyricsState.rafId) {
+        cancelAnimationFrame(lyricsState.rafId);
+        lyricsState.rafId = null;
+      }
+      lyricsState.lastFrameTime = 0;
+      togglePlayBtn.textContent = "▶ เริ่มเลื่อนเนื้อเพลง";
+    }
+
+    function stepLyricsScroll(now) {
+      if (!lyricsState.isScrolling || !lyricsState.hasLyrics) {
+        stopLyricsScroll();
+        return;
+      }
+      if (!lyricsState.lastFrameTime) lyricsState.lastFrameTime = now;
+      const dt = Math.min((now - lyricsState.lastFrameTime) / 1000, 0.1);
+      lyricsState.lastFrameTime = now;
+
+      // Base speed ~ 24 px/sec scaled by speedMultiplier
+      const pxPerSec = 24 * lyricsState.speedMultiplier;
+      lyricsState.subScrollCarry += pxPerSec * dt;
+      const wholePx = Math.floor(lyricsState.subScrollCarry);
+      if (wholePx >= 1) {
+        lyricsState.subScrollCarry -= wholePx;
+        const maxScroll = viewportEl.scrollHeight - viewportEl.clientHeight;
+        if (maxScroll > 0) {
+          viewportEl.scrollTop = Math.min(maxScroll, viewportEl.scrollTop + wholePx);
+          if (viewportEl.scrollTop >= maxScroll) {
+            stopLyricsScroll();
+            return;
+          }
+        }
+      }
+      highlightCurrentLine();
+      lyricsState.rafId = requestAnimationFrame(stepLyricsScroll);
+    }
+
+    function startLyricsScroll() {
+      if (!lyricsState.hasLyrics) return;
+      stopLyricsScroll();
+      lyricsState.isScrolling = true;
+      lyricsState.lastFrameTime = 0;
+      togglePlayBtn.textContent = "⏸ หยุดเนื้อเพลงชั่วคราว";
+      lyricsState.rafId = requestAnimationFrame(stepLyricsScroll);
+    }
+
+    function highlightCurrentLine() {
+      const lineEls = Array.from(viewportEl.querySelectorAll(".lyrics-line"));
+      if (!lineEls.length) return;
+      const targetOffset = viewportEl.scrollTop + viewportEl.clientHeight * 0.25;
+      let activeIdx = 0;
+      lineEls.forEach((el, i) => {
+        if (el.offsetTop <= targetOffset) activeIdx = i;
+      });
+      lineEls.forEach((el, i) => el.classList.toggle("active-line", i === activeIdx));
+    }
+
+    function applyLyricsFontSize(px) {
+      lyricsState.fontSize = Number(px) || 22;
+      fontValEl.textContent = `${lyricsState.fontSize}px`;
+      viewportEl.style.fontSize = `${lyricsState.fontSize}px`;
+      highlightCurrentLine();
+    }
+
+    speedSlider.addEventListener("input", e => {
+      lyricsState.speedMultiplier = Number(e.target.value) || 1.0;
+      speedValEl.textContent = `${lyricsState.speedMultiplier.toFixed(1)}x`;
+    });
+
+    fontSlider.addEventListener("input", e => {
+      applyLyricsFontSize(e.target.value);
+    });
+
+    togglePlayBtn.addEventListener("click", () => {
+      if (!lyricsState.hasLyrics) return;
+      if (lyricsState.isScrolling) {
+        stopLyricsScroll();
+      } else {
+        startLyricsScroll();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      if (!lyricsState.hasLyrics) return;
+      stopLyricsScroll();
+      lyricsState.subScrollCarry = 0;
+      viewportEl.scrollTop = 0;
+      highlightCurrentLine();
+      showToast("รีเซ็ตเนื้อเพลงกลับไปที่ท่อนแรกแล้ว", "info");
+    });
+
+    jumpSectionBtn.addEventListener("click", () => {
+      if (!lyricsState.hasLyrics) return;
+      const lineEls = Array.from(viewportEl.querySelectorAll(".lyrics-line"));
+      if (!lineEls.length) return;
+      const currentTop = viewportEl.scrollTop + 12;
+      const nextEl = lineEls.find(el => el.offsetTop > currentTop + 24);
+      if (nextEl) {
+        viewportEl.scrollTop = Math.max(0, nextEl.offsetTop - 20);
+        highlightCurrentLine();
+      } else {
+        const maxScroll = Math.max(0, viewportEl.scrollHeight - viewportEl.clientHeight);
+        viewportEl.scrollTop = Math.min(maxScroll, viewportEl.scrollTop + 140);
+        highlightCurrentLine();
+      }
+    });
+
+    viewportEl.addEventListener("scroll", () => {
+      if (lyricsState.hasLyrics) highlightCurrentLine();
+    });
+
+    function setLyricsUnavailable(titleText = "ยังไม่ได้ซิงค์เนื้อร้อง (ร้องตามฟิวไปก่อน)") {
+      stopLyricsScroll();
+      lyricsState.hasLyrics = false;
+      lyricsState.lines = [];
+      togglePlayBtn.disabled = true;
+      restartBtn.disabled = true;
+      jumpSectionBtn.disabled = true;
+      lyricsBadgeEl.textContent = "ไม่พบเนื้อร้อง";
+      lyricsBadgeEl.className = "status-badge status-waiting";
+      viewportEl.style.display = "none";
+      viewportEl.innerHTML = "";
+      fallbackBoxEl.style.display = "flex";
+      fallbackTitleEl.textContent = titleText;
+      fallbackDescEl.textContent = "เพลงนี้ติดลิขสิทธิ์หรือยังไม่มีข้อมูลเนื้อร้องที่ดึงได้ในระบบ";
+    }
+
+    function renderSyncedLyrics(rawText) {
+      const cleanedLines = String(rawText || "")
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (!cleanedLines.length) {
+        setLyricsUnavailable();
+        return;
+      }
+
+      stopLyricsScroll();
+      lyricsState.hasLyrics = true;
+      lyricsState.lines = cleanedLines;
+      lyricsState.subScrollCarry = 0;
+
+      togglePlayBtn.disabled = false;
+      restartBtn.disabled = false;
+      jumpSectionBtn.disabled = false;
+      lyricsBadgeEl.textContent = "ซิงค์เนื้อร้องแล้ว";
+      lyricsBadgeEl.className = "status-badge status-playing";
+
+      fallbackBoxEl.style.display = "none";
+      viewportEl.style.display = "block";
+      viewportEl.style.fontSize = `${lyricsState.fontSize}px`;
+
+      viewportEl.innerHTML = cleanedLines.map((line, idx) => {
+        const isSection = /^(\[.*\]|\(.*ท่อน.*\)|ท่อน|verse|chorus|bridge|intro|outro)/i.test(line);
+        const cls = isSection ? "lyrics-line section-header" : "lyrics-line";
+        return `<div class="${cls}" data-line-idx="${idx}" title="กดเพื่อข้ามมาเริ่มร้องตรงท่อนนี้">${escapeHtml(line)}</div>`;
+      }).join("");
+
+      viewportEl.querySelectorAll(".lyrics-line").forEach(el => {
+        el.addEventListener("click", () => {
+          viewportEl.scrollTop = Math.max(0, el.offsetTop - 20);
+          highlightCurrentLine();
+          showToast("เลื่อนไปยังท่อนที่เลือกแล้ว", "info");
+        });
+      });
+
+      viewportEl.scrollTop = 0;
+      highlightCurrentLine();
+    }
+
+    function parseSongAndArtist(rawTitle = "") {
+      const parts = rawTitle.split(/\s*-\s*/);
+      if (parts.length >= 2) {
+        return {
+          song: parts[0].trim(),
+          artist: parts.slice(1).join(" - ").trim()
+        };
+      }
+      return { song: rawTitle.trim(), artist: "" };
+    }
+
+    // Attempt auto-fetch from public lyrics endpoint only; if restricted/unavailable -> fallback
+    async function fetchLyricsForPlayingSong(fullTitle) {
+      const seq = ++lyricsState.fetchSeq;
+      const { song, artist } = parseSongAndArtist(fullTitle);
+      if (!song) {
+        setLyricsUnavailable();
+        return;
+      }
+
+      lyricsBadgeEl.textContent = "กำลังค้นหาเนื้อร้อง...";
+      lyricsBadgeEl.className = "status-badge status-approved";
+
+      try {
+        const queryUrl = artist
+          ? `https://lrclib.net/api/get?track_name=${encodeURIComponent(song)}&artist_name=${encodeURIComponent(artist)}`
+          : `https://lrclib.net/api/search?q=${encodeURIComponent(song)}`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch(queryUrl, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (seq !== lyricsState.fetchSeq) return;
+        if (!res.ok) {
+          setLyricsUnavailable();
+          return;
+        }
+
+        const data = await res.json();
+        if (seq !== lyricsState.fetchSeq) return;
+
+        let plainLyrics = "";
+        if (data && typeof data.plainLyrics === "string" && data.plainLyrics.trim()) {
+          plainLyrics = data.plainLyrics;
+        } else if (Array.isArray(data) && data.length > 0) {
+          const match = data.find(item => typeof item.plainLyrics === "string" && item.plainLyrics.trim());
+          if (match) plainLyrics = match.plainLyrics;
+        }
+
+        if (plainLyrics && plainLyrics.trim()) {
+          renderSyncedLyrics(plainLyrics);
+        } else {
+          setLyricsUnavailable();
+        }
+      } catch {
+        if (seq !== lyricsState.fetchSeq) return;
+        setLyricsUnavailable();
+      }
+    }
+
+    function syncLyricsWithCurrentSong() {
+      const np = state.currentPlaying || { status: "waiting" };
+      if (!hasValidEvent() || np.status !== "playing" || !np.title) {
+        lyricsState.activeSongKey = "";
+        lyricsSubtitleEl.textContent = "เพลงที่กำลังเล่น: รอเพลงถัดไป...";
+        setLyricsUnavailable("ยังไม่ได้ซิงค์เนื้อร้อง (ร้องตามฟิวไปก่อน)");
+        return;
+      }
+
+      const songKey = `${currentEventId}::${np.title}::${np.updatedAt || ""}`;
+      lyricsSubtitleEl.textContent = `เพลงที่กำลังเล่น: ${np.title}`;
+      if (lyricsState.activeSongKey !== songKey) {
+        lyricsState.activeSongKey = songKey;
+        fetchLyricsForPlayingSong(np.title);
+      }
+    }
+  </script>
+</body>
+</html>
